@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1626">
+  <title>EDWRLD 365 | Learning workspace</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1626;
+  --sidebar: #0d1c2f;
+  --surface: #142a43;
+  --surface-raised: #19334f;
+  --surface-inset: #10243a;
+  --border: #28445f;
+  --border-soft: #223b55;
+  --text: #edf6ff;
+  --muted: #a9bfd5;
+  --faint: #829db8;
+  --cyan: #6edcff;
+  --blue: #299bea;
+  --blue-deep: #1677bd;
+  --green: #69dfb4;
+  --amber: #f7c77c;
+  --violet: #c0afff;
+  --radius: 17px;
+  --shadow: 0 12px 32px #030b1538;
+  font-family: "Segoe UI", Inter, "Myanmar Text", "Noto Sans Myanmar", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; color: var(--text); background: radial-gradient(ellipse at 90% 0%, #10243b 0, transparent 42%), var(--bg); }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .42; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.skip { position: fixed; z-index: 20; top: -80px; left: 15px; padding: 10px 16px; color: var(--bg); background: var(--cyan); border-radius: 8px; }
+.skip:focus { top: 10px; }
+
+/* Workspace navigation */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; width: 238px; flex: 0 0 238px; display: flex; flex-direction: column; overflow: auto; padding: 29px 16px 20px; border-right: 1px solid var(--border-soft); background: linear-gradient(180deg, #102239, var(--sidebar) 65%); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 5px 36px; }
+.brand-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(145deg, #1c6597, #16466f); border: 1px solid #398ac0; box-shadow: 0 5px 20px #0a7ab633; }
+.brand-mark svg { width: 35px; height: 35px; }
+.brand strong { display: block; color: #f0fbff; font-size: 19px; font-weight: 750; line-height: 1.15; letter-spacing: -.8px; white-space: nowrap; }
+.brand em { color: var(--cyan); font-style: normal; }
+.brand small, .local-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.nav-label, .eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 1.65px; text-transform: uppercase; }
+.nav-label { color: var(--faint); padding: 0 13px 11px; }
+.nav { display: grid; gap: 5px; }
+.nav-link, .sidebar-action { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.nav-link { position: relative; }
+.nav-link:hover, .sidebar-action:hover { color: var(--text); background: #1a3551; }
+.nav-link.active { color: #e9fbff; background: linear-gradient(90deg, #19436a, #173451); }
+.nav-link.active:before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--cyan); border-radius: 4px; }
+.nav-link.active .icon { color: var(--cyan); }
+.sidebar-bottom { margin-top: auto; padding-top: 26px; display: grid; gap: 13px; }
+.local-card { display: flex; align-items: flex-start; gap: 10px; padding: 13px 11px; border: 1px solid var(--border-soft); border-radius: 12px; background: #132b43; }
+.local-card strong { font-size: 13px; font-weight: 650; }
+.local-card small { line-height: 1.4; }
+.local-dot, .live-dot, .legend-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.local-dot { margin-top: 6px; box-shadow: 0 0 0 4px #69dfb418; }
+.sidebar-action { width: 100%; border: 0; background: transparent; text-align: left; }
+
+/* Main workspace and hero */
+.workspace { flex: 1; min-width: 0; }
+.topbar { height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(22px, 4vw, 58px); border-bottom: 1px solid var(--border-soft); background: #0d1b2dd9; }
+.breadcrumb, .top-actions { display: flex; align-items: center; gap: 12px; }
+.breadcrumb { color: var(--muted); font-size: 13px; }
+.breadcrumb strong { color: var(--text); font-weight: 650; }
+.crumb-divider { color: var(--faint); }
+.today-badge { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.today-badge .live-dot { width: 6px; height: 6px; background: var(--cyan); }
+.language, .icon-button, .today-button { border: 1px solid var(--border); border-radius: 9px; background: var(--surface-inset); color: var(--text); }
+.language { min-height: 34px; padding: 6px 12px; font-size: 12px; font-weight: 650; }
+.top-divider { height: 25px; width: 1px; background: var(--border); }
+.avatar { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #3887b7; border-radius: 50%; background: #18466a; color: var(--cyan); font-weight: 750; }
+main { max-width: 1520px; margin: 0 auto; padding: 30px clamp(22px, 4vw, 58px) 55px; }
+.page-title { margin: 0 0 4px; color: var(--text); font-size: clamp(26px, 3vw, 36px); font-weight: 740; line-height: 1.2; letter-spacing: -1.4px; }
+.page-intro { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+.hero { position: relative; isolation: isolate; display: flex; align-items: center; overflow: hidden; min-height: 235px; padding: 29px 34px; border: 1px solid #285b83; border-radius: 22px; background: radial-gradient(ellipse at 85% 48%, #1c6698 0, transparent 38%), linear-gradient(112deg, #122d4d 0%, #16476f 62%, #175483 100%); box-shadow: var(--shadow); }
+.hero:before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .15; background-image: linear-gradient(#80dbff 1px, transparent 1px), linear-gradient(90deg, #80dbff 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(90deg, transparent 30%, #000 85%); }
+.hero-content { position: relative; z-index: 2; max-width: 65%; }
+.hero .eyebrow { display: flex; align-items: center; gap: 9px; color: #9fe9ff; }
+.hero .live-dot { width: 7px; height: 7px; background: var(--cyan); box-shadow: 0 0 0 4px #6edcff20; }
+.hero h2 { margin: 13px 0 8px; color: #edfbff; font-size: clamp(30px, 4vw, 49px); line-height: 1.1; font-weight: 750; letter-spacing: -2px; }
+.hero p { max-width: 500px; margin: 0; color: #c1e2f6; font-size: 15px; }
+.hero .button { margin-top: 19px; background: #70d9ff; color: #092744; border: 1px solid #9ae7ff; box-shadow: 0 5px 16px #061e3a40; }
+.hero-art { position: absolute; z-index: 1; right: -5px; top: 50%; width: 43%; height: 125%; transform: translateY(-50%); pointer-events: none; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 15px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.button .icon, .text-link .icon { width: 16px; height: 16px; }
+.button.primary { color: #06243b; background: var(--cyan); }
+.button.secondary { color: var(--text); background: var(--surface-raised); border-color: var(--border); }
+.button:hover, .icon-button:hover:not(:disabled), .today-button:hover { filter: brightness(1.13); }
+
+/* Statistics and panels */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0 25px; }
+.stat, .panel { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(145deg, #18314b, var(--surface)); box-shadow: var(--shadow); }
+.stat { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; }
+.stat-icon, .track-icon, .panel-icon { display: grid; place-items: center; flex: none; border-radius: 12px; }
+.stat-icon { width: 42px; height: 42px; color: var(--cyan); background: #17445f; }
+.stat-icon.teal { color: var(--green); background: #17453f; }
+.stat-icon.amber { color: var(--amber); background: #493a2c; }
+.stat-icon.violet { color: var(--violet); background: #35345c; }
+.stat-label { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.stat-value { display: block; margin-top: 2px; color: var(--text); font-size: 25px; font-weight: 750; line-height: 1.2; letter-spacing: -.9px; }
+.stat-value small { color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: 0; }
+.content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(275px, .85fr); align-items: start; gap: 18px; }
+.column { display: grid; gap: 18px; min-width: 0; }
+.panel { min-width: 0; padding: 21px; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+.panel h2, .section-heading { margin: 0; color: #eaf7ff; font-size: 21px; font-weight: 720; line-height: 1.3; letter-spacing: -.65px; }
+.panel h3 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+.muted, .subtext { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.panel-icon { width: 35px; height: 35px; color: var(--cyan); background: #19435f; border: 1px solid #285673; }
+.panel-icon .icon { width: 18px; height: 18px; }
+.panel-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--border-soft); }
+.text-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--cyan); font-size: 13px; font-weight: 700; }
+.text-link:hover { text-decoration: underline; }
+.day-pill { padding: 5px 10px; border: 1px solid #28618a; border-radius: 20px; background: #173e60; color: #a4e9ff; font-size: 11px; font-weight: 750; white-space: nowrap; }
+
+/* Daily plan */
+.date-controls, .button-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.date-controls { margin-bottom: 16px; }
+.icon-button, .today-button { display: inline-grid; place-items: center; height: 34px; }
+.icon-button { width: 34px; font-size: 20px; }
+.icon-button .icon { width: 16px; height: 16px; }
+.today-button { padding: 0 11px; color: var(--cyan); font-size: 12px; font-weight: 700; }
+.date-picker, #startDate { min-width: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 9px; color: var(--text); background: var(--surface-inset); }
+.date-picker { max-width: 165px; margin-left: auto; font-size: 12px; }
+.progress-line { height: 8px; overflow: hidden; border-radius: 12px; background: #0d2135; }
+.progress-line span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1686df, #65ddff); transition: width .2s; }
+.progress-caption { display: flex; justify-content: space-between; margin: 8px 0 14px; color: var(--muted); font-size: 12px; }
+.progress-caption strong { color: var(--cyan); }
+.track-list { display: grid; gap: 9px; }
+.track { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-inset); }
+.track summary { display: flex; align-items: center; gap: 11px; padding: 11px 12px; list-style: none; cursor: pointer; }
+.track summary::-webkit-details-marker { display: none; }
+.track summary:hover { background: #19334d; }
+.track-icon { width: 37px; height: 37px; color: var(--track-color); background: var(--track-bg); border: 1px solid #ffffff12; }
+.track-icon .icon { width: 19px; height: 19px; }
+.track-info { flex: 1; min-width: 0; }
+.track-info strong, .track-info small { display: block; }
+.track-info strong { font-size: 14px; font-weight: 700; line-height: 1.35; }
+.track-info small { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.track-count { color: var(--muted); font-size: 12px; font-weight: 650; }
+.chevron { color: var(--faint); transition: transform .15s; }
+.chevron .icon { width: 16px; height: 16px; }
+.track[open] .chevron { transform: rotate(180deg); }
+.tasks { padding: 5px 14px 9px; border-top: 1px solid var(--border-soft); background: #12283f; }
+.lesson-detail { padding: 5px 0 8px; color: var(--muted); font-size: 13px; }
+.lesson-detail p { margin: 5px 0; }
+.lesson-detail strong { color: var(--text); }
+.task { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; color: #d8e9f7; font-size: 13px; cursor: pointer; }
+.task + .task { border-top: 1px solid var(--border-soft); }
+.task input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--blue); }
+.task.done span { color: var(--muted); text-decoration: line-through; }
+
+/* Calendar */
+.calendar-toolbar, .calendar-controls { display: flex; align-items: center; gap: 7px; }
+.calendar-toolbar { justify-content: space-between; margin-bottom: 10px; }
+.calendar-toolbar strong { color: var(--text); font-size: 15px; font-weight: 700; }
+.calendar-controls .icon-button { width: 28px; height: 28px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.weekday { padding: 3px 0 5px; color: var(--faint); text-align: center; font-size: 10px; font-weight: 700; }
+.calendar-day, .calendar-blank { min-width: 0; min-height: 31px; }
+.calendar-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 0; border: 1px solid transparent; border-radius: 8px; background: #11273e; color: var(--text); font-size: 12px; font-weight: 600; }
+.calendar-day:hover:not(:disabled) { border-color: #4a9ace; background: #1b4163; }
+.calendar-day.selected { border-color: var(--cyan); background: #165580; color: #f3fcff; }
+.calendar-day.is-today:not(.selected) { border-color: #4292be; }
+.calendar-day:disabled { opacity: .3; }
+.calendar-marks { position: absolute; bottom: 2px; display: flex; gap: 2px; height: 4px; }
+.calendar-marks b, .legend-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+.calendar-day.complete .calendar-marks b:first-child, .legend-dot.done-dot { background: var(--green); }
+.calendar-marks .note-mark, .legend-dot.note-dot { background: var(--amber); }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot { display: inline-block; flex: none; }
+.calendar-expanded .calendar-grid { gap: 7px; }
+.calendar-expanded .calendar-day, .calendar-expanded .calendar-blank { min-height: 64px; }
+.calendar-expanded .calendar-day { font-size: 16px; }
+.calendar-expanded .calendar-marks { bottom: 8px; }
+.calendar-expanded .calendar-marks b { width: 7px; height: 7px; }
+
+/* Journal, roadmap and settings */
+.journal-date { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.journal-date .icon { width: 15px; height: 15px; }
+textarea { width: 100%; min-height: 155px; resize: vertical; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-inset); color: var(--text); font-size: 13px; line-height: 1.55; }
+textarea::placeholder { color: var(--faint); }
+.journal-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+.journal-footer .live-dot { width: 6px; height: 6px; margin-right: 4px; }
+.roadmap-list { display: grid; }
+.phase { position: relative; display: flex; gap: 12px; padding-bottom: 17px; }
+.phase:last-child { padding-bottom: 0; }
+.phase:not(:last-child):before { content: ""; position: absolute; left: 13px; top: 29px; bottom: 0; width: 2px; background: var(--border); }
+.phase-number { width: 28px; height: 28px; display: grid; place-items: center; flex: none; border-radius: 50%; background: #203b56; color: var(--muted); font-size: 11px; font-weight: 750; }
+.phase.current .phase-number { background: #1686c9; color: white; box-shadow: 0 0 0 4px #299bea25; }
+.phase strong, .phase small { display: block; }
+.phase strong { font-size: 13px; font-weight: 680; }
+.phase small, .phase-card small { color: var(--muted); font-size: 11px; }
+.full-width { max-width: 950px; }
+.journal-entry, .history-entry { padding: 13px 0; border-bottom: 1px solid var(--border-soft); overflow-wrap: anywhere; }
+.journal-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.journal-entry p, .history-entry p { margin: 4px 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+.history-entry ul { padding-left: 20px; font-size: 13px; }
+.empty { padding: 15px; border: 1px dashed var(--border); border-radius: 11px; color: var(--muted); font-size: 13px; }
+.phase-card { margin-bottom: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-inset); }
+.phase-card.current { border-color: #3b8abd; background: #173a58; }
+.phase-card p { margin: 5px 0 10px; color: var(--muted); font-size: 14px; }
+dialog { width: min(450px, calc(100% - 30px)); padding: 24px; border: 1px solid var(--border); border-radius: 19px; color: var(--text); background: var(--surface); box-shadow: 0 24px 80px #0007; }
+dialog::backdrop { background: #040c18a8; }
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.dialog-head h2 { margin: 3px 0; font-size: 24px; letter-spacing: -.8px; }
+.eyebrow.dark { color: var(--cyan); }
+.field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+#startDate { width: 100%; padding: 8px; }
+.dialog-divider { margin: 19px 0; border-top: 1px solid var(--border); }
+dialog h3 { margin: 0; font-size: 17px; }
+.button-row { margin-top: 12px; }
+.status { margin: 10px 0 0; color: var(--cyan); font-size: 13px; }
+.status.error { color: #ffadad; }
+.toast { position: fixed; z-index: 5; right: 22px; bottom: 22px; display: none; max-width: 360px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); background: #1a3854; box-shadow: var(--shadow); font-size: 13px; }
+.toast.show { display: block; }
+
+@media (min-width: 1400px) {
+  .sidebar { width: 256px; flex-basis: 256px; }
+  .hero { min-height: 255px; }
+  .panel { padding: 25px; }
+}
+@media (max-width: 1100px) {
+  .sidebar { width: 202px; flex-basis: 202px; padding-inline: 12px; }
+  .brand { gap: 8px; }
+  .brand strong { font-size: 17px; }
+  .content-grid { grid-template-columns: minmax(0, 1.35fr) minmax(245px, .8fr); }
+  .panel { padding: 16px; }
+  .stat { gap: 8px; padding: 12px; }
+  .stat-icon { width: 35px; height: 35px; }
+}
+@media (max-width: 850px) {
+  .shell { display: block; }
+  .sidebar { position: relative; width: 100%; height: auto; padding: 12px 16px 8px; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border-soft); }
+  .brand { padding: 0 0 10px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-mark svg { width: 29px; height: 29px; }
+  .nav-label, .sidebar-bottom .local-card { display: none; }
+  .nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 3px; }
+  .nav-link { flex: none; gap: 7px; padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+  .nav-link .icon { width: 16px; height: 16px; }
+  .nav-link.active:before { top: auto; right: 10px; bottom: 0; left: 10px; width: auto; height: 2px; }
+  .sidebar-bottom { position: absolute; top: 12px; right: 14px; margin: 0; padding: 0; }
+  .sidebar-action { width: auto; padding: 7px; }
+  .sidebar-action span[data-i18n] { display: none; }
+  .topbar { height: 52px; }
+  main { padding-top: 23px; }
+}
+@media (max-width: 650px) {
+  .content-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 18px; }
+  .stat { padding: 11px; border-radius: 13px; }
+  .stat-icon { width: 32px; height: 32px; border-radius: 9px; }
+  .stat-icon .icon { width: 17px; height: 17px; }
+  .stat-label { font-size: 11px; }
+  .stat-value { font-size: 20px; }
+  .hero { min-height: 205px; padding: 20px; }
+  .hero-content { max-width: 76%; }
+  .hero h2 { font-size: 30px; letter-spacing: -1.4px; }
+  .hero p { font-size: 13px; }
+  .hero-art { right: -25px; width: 42%; opacity: .75; }
+  .hero .button { margin-top: 13px; padding: 8px 10px; }
+  .breadcrumb { gap: 6px; font-size: 11px; }
+  .top-actions { gap: 7px; }
+  .today-badge, .top-divider, .avatar { display: none; }
+  .nav-link { padding: 7px 8px; }
+  .nav-link .icon { display: none; }
+  main, .topbar { padding-right: 14px; padding-left: 14px; }
+  .calendar-expanded .calendar-day, .calendar-expanded .calendar-blank { min-height: 42px; }
+  .calendar-expanded .calendar-day { font-size: 13px; }
+  .calendar-expanded .calendar-marks { bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#main" id="skipLink">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="#dashboard" aria-label="EDWRLD 365 home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 12 20 5l14 7-14 8z" fill="#e5fbff"/><path d="M6 19l14 8 14-8v7l-14 8L6 26z" fill="#81cfff"/><path d="M6 15l14 8 14-8v4l-14 8L6 19z" fill="#42a8ee"/></svg></span>
+        <span><strong>EDWRLD <em>365</em></strong><small data-i18n="workspace">Learning workspace</small></span>
+      </a>
+      <div class="nav-label" data-i18n="workspaceLabel">WORKSPACE</div>
+      <nav class="nav" id="navigation"></nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="local-dot"></span><div><strong data-i18n="localWorkspace">Local workspace</strong><small data-i18n="localDescription">Your data stays in this browser.</small></div></div>
+        <button class="sidebar-action" id="settingsButton"><span id="settingsIcon"></span><span data-i18n="settings">Settings & backup</span></button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span data-i18n="workspace">Learning workspace</span><span class="crumb-divider">/</span><strong id="currentPage">Dashboard</strong></div>
+        <div class="top-actions"><span class="today-badge"><span class="live-dot"></span><span id="todayBadge"></span></span><button class="language" id="languageButton" aria-label="Switch language">မြန်မာ</button><span class="top-divider"></span><span class="avatar" aria-label="EDWRLD">E</span></div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <dialog id="settingsDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head"><div><div class="eyebrow dark" data-i18n="workspaceLabel">WORKSPACE</div><h2 id="dialogTitle" data-i18n="settings">Settings & backup</h2></div><button class="icon-button" id="closeDialog" aria-label="Close">×</button></div>
+    <label class="field-label" for="startDate" data-i18n="startDate">Journey start date</label>
+    <input type="date" id="startDate" min="1900-01-01" max="9998-12-31">
+    <p class="muted" data-i18n="startHelp">Day numbers are counted from this date.</p>
+    <div class="dialog-divider"></div>
+    <h3 data-i18n="backup">Backup</h3>
+    <p class="muted" data-i18n="mergeHelp">Import combines completed tasks and non-conflicting notes.</p>
+    <div class="button-row"><button class="button secondary" id="exportButton" data-i18n="export">Export backup</button><button class="button secondary" id="importButton" data-i18n="import">Import backup</button></div>
+    <p id="settingsStatus" role="status" class="status"></p>
+  </dialog>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(function (root) {
+  'use strict';
+  // Each row contains a title, objective and exercise in English and Burmese.
+  const lessons = {
+    ai: [
+      ['What is AI?','AI ဆိုတာဘာလဲ','Distinguish AI from a fixed rule.','AI နှင့် သတ်မှတ်ထားသော စည်းမျဉ်းကို ခွဲခြားပါ။','List three everyday examples and explain one.','နေ့စဉ်ဘဝမှ ဥပမာသုံးခု ရေးပြီး တစ်ခုကို ရှင်းပြပါ။'],
+      ['Training examples','လေ့ကျင့်ရေး နမူနာများ','Understand how examples help a model learn patterns.','နမူနာများဖြင့် မော်ဒယ်က ပုံစံများ သင်ယူပုံကို နားလည်ပါ။','Sort six sample messages into questions and statements.','နမူနာစာခြောက်ခုကို မေးခွန်းနှင့် ဖော်ပြချက်အဖြစ် ခွဲပါ။'],
+      ['Writing a prompt','Prompt ရေးသားခြင်း','Describe a clear goal and context.','ရည်ရွယ်ချက်နှင့် နောက်ခံအချက်အလက်ကို ရှင်းလင်းစွာ ရေးပါ။','Write two prompts for a short lesson summary and compare them.','သင်ခန်းစာအကျဉ်းအတွက် Prompt နှစ်ခုရေးပြီး နှိုင်းယှဉ်ပါ။'],
+      ['Checking answers','အဖြေများ စစ်ဆေးခြင်း','Recognize that AI answers can contain mistakes.','AI အဖြေများတွင် အမှားပါနိုင်ကြောင်း သိပါ။','Check two claims in a sample answer against your class notes.','နမူနာအဖြေမှ အဆိုနှစ်ခုကို သင်ခန်းစာမှတ်စုနှင့် တိုက်စစ်ပါ။'],
+      ['Classification','အမျိုးအစား ခွဲခြားခြင်း','Explain labels and categories.','အမည်သတ်မှတ်ချက်နှင့် အမျိုးအစားကို ရှင်းပြပါ။','Create labels for ten book titles and explain two choices.','စာအုပ်ခေါင်းစဉ်ဆယ်ခုကို အမျိုးအစားခွဲပြီး နှစ်ခုကို ရှင်းပြပါ။'],
+      ['Creative assistance','ဖန်တီးမှု အကူအညီ','Use AI suggestions as a starting point.','AI အကြံပြုချက်ကို စတင်ရန် အသုံးပြုပါ။','Draft three ideas for a short video and improve one yourself.','ဗီဒီယိုတိုအတွက် စိတ်ကူးသုံးခုရေးပြီး တစ်ခုကို ကိုယ်တိုင်တိုးတက်အောင်လုပ်ပါ။'],
+      ['Weekly review','အပတ်စဉ် ပြန်လည်သုံးသပ်ခြင်း','Summarize the basics of AI.','AI အခြေခံများကို အကျဉ်းချုပ်ပါ။','Make a one-page guide with two examples and one limitation.','ဥပမာနှစ်ခုနှင့် ကန့်သတ်ချက်တစ်ခုပါသော စာမျက်နှာတစ်ခု ရေးပါ။']
+    ],
+    english: [
+      ['Introduce yourself','မိမိကိုယ်ကို မိတ်ဆက်ခြင်း','Use simple present sentences.','ရိုးရှင်းသော ပစ္စုပ္ပန်ဝါကျများ သုံးပါ။','Write and read aloud five sentences introducing yourself.','မိမိအကြောင်း ဝါကျငါးကြောင်းရေးပြီး အသံထွက်ဖတ်ပါ။'],
+      ['Daily routines','နေ့စဉ် အလေ့အကျင့်','Describe a routine using time words.','အချိန်ပြစကားလုံးများဖြင့် နေ့စဉ်လုပ်ရိုးလုပ်စဉ်ကို ဖော်ပြပါ။','Write five sentences about your morning.','မနက်ခင်းအကြောင်း ဝါကျငါးကြောင်းရေးပါ။'],
+      ['Asking questions','မေးခွန်းမေးခြင်း','Use what, where and when.','what၊ where၊ when ကို သုံးပါ။','Write three questions and answer each one.','မေးခွန်းသုံးခုရေးပြီး တစ်ခုစီကို ဖြေပါ။'],
+      ['Describing things','အရာဝတ္ထု ဖော်ပြခြင်း','Use common descriptive adjectives.','အသုံးများသော နာမဝိသေသနများ သုံးပါ။','Describe a notebook in four English sentences.','မှတ်စုစာအုပ်တစ်အုပ်ကို အင်္ဂလိပ်ဝါကျလေးကြောင်းဖြင့် ဖော်ပြပါ။'],
+      ['Past events','အတိတ်ဖြစ်ရပ်များ','Recognize common past tense verbs.','အသုံးများသော အတိတ်ကာလကြိယာများကို သိရှိပါ။','Write four sentences about yesterday.','မနေ့ကအကြောင်း ဝါကျလေးကြောင်းရေးပါ။'],
+      ['Listening practice','နားထောင် လေ့ကျင့်ခြင်း','Identify the main idea in short speech.','စကားပြောတိုတစ်ခု၏ အဓိကအကြောင်းကို ဖော်ထုတ်ပါ။','Listen to a short English clip and write three words you hear.','အင်္ဂလိပ်အသံတိုတစ်ခု နားထောင်ပြီး ကြားရသော စကားလုံးသုံးလုံးရေးပါ။'],
+      ['Weekly review','အပတ်စဉ် ပြန်လည်သုံးသပ်ခြင်း','Combine introductions and daily routines.','မိတ်ဆက်ခြင်းနှင့် နေ့စဉ်လုပ်ရိုးလုပ်စဉ်ကို ပေါင်းစပ်ပါ။','Record or read a six-sentence introduction.','ဝါကျခြောက်ကြောင်းပါ မိတ်ဆက်စကားကို အသံသွင်းပါ သို့မဟုတ် ဖတ်ပါ။']
+    ],
+    python: [
+      ['First Python program','ပထမ Python ပရိုဂရမ်','Understand what print() displays.','print() က ဖော်ပြသည့်အရာကို နားလည်ပါ။','Run print("Hello EDWRLD") in a Python environment.','Python တွင် print("Hello EDWRLD") ကို run လုပ်ပါ။'],
+      ['Variables','Variable များ','Store text and numbers in variables.','စာသားနှင့် ကိန်းဂဏန်းကို variable တွင် သိမ်းပါ။','Create name and age variables and print them.','name နှင့် age variable ဖန်တီးပြီး print လုပ်ပါ။'],
+      ['Numbers','ကိန်းဂဏန်းများ','Use basic arithmetic operators.','အခြေခံ သင်္ချာ operator များ သုံးပါ။','Print the sum and product of two numbers.','ကိန်းနှစ်ခု၏ ပေါင်းလဒ်နှင့် မြှောက်လဒ်ကို ဖော်ပြပါ။'],
+      ['Strings','စာသားများ','Join two strings.','စာသားနှစ်ခုကို ဆက်ပါ။','Combine a greeting with a name and print it.','နှုတ်ဆက်စကားနှင့် နာမည်ကို ဆက်ပြီး ဖော်ပြပါ။'],
+      ['Input','Input အသုံးပြုခြင်း','Read text with input().','input() ဖြင့် စာသားလက်ခံပါ။','Ask for a name and print a greeting.','နာမည်တောင်းပြီး နှုတ်ဆက်စကား ဖော်ပြပါ။'],
+      ['Conditions','အခြေအနေ စစ်ဆေးခြင်း','Use if and else for a decision.','ဆုံးဖြတ်ချက်အတွက် if နှင့် else သုံးပါ။','Write a program that labels a number positive or non-positive.','ကိန်းတစ်ခုကို အပေါင်း သို့မဟုတ် အပေါင်းမဟုတ်ဟု ဖော်ပြသော program ရေးပါ။'],
+      ['Weekly review','အပတ်စဉ် ပြန်လည်သုံးသပ်ခြင်း','Combine input, variables and conditions.','input၊ variable နှင့် condition ကို ပေါင်းစပ်ပါ။','Build a small greeting program with a choice of two greetings.','နှုတ်ဆက်စကားနှစ်မျိုး ရွေးနိုင်သော program ငယ်တစ်ခု ပြုလုပ်ပါ။']
+    ],
+    capcut: [
+      ['Explore the editor','Editor ကို လေ့လာခြင်း','Identify the preview and timeline.','Preview နှင့် timeline ကို ခွဲခြားသိပါ။','Create a project and import a short personal clip.','Project ဖန်တီးပြီး ကိုယ်ပိုင်ဗီဒီယိုတိုတစ်ခု import လုပ်ပါ။'],
+      ['Trim a clip','Clip ဖြတ်တောက်ခြင်း','Understand clip start and end points.','Clip ၏ အစနှင့် အဆုံးကို နားလည်ပါ။','Trim a clip to ten seconds and preview it.','Clip ကို ဆယ်စက္ကန့်အထိ ဖြတ်ပြီး preview ကြည့်ပါ။'],
+      ['Arrange clips','Clip များ စီစဉ်ခြင်း','Use the timeline to order shots.','Timeline တွင် ရိုက်ချက်များ စီပါ။','Arrange two clips into a short sequence.','Clip နှစ်ခုကို အစီအစဉ်တိုအဖြစ် စီပါ။'],
+      ['Add text','စာသား ထည့်ခြင်း','Place readable text on a video.','ဗီဒီယိုတွင် ဖတ်ရလွယ်သော စာသားထည့်ပါ။','Add a title and check its timing.','ခေါင်းစဉ်ထည့်ပြီး ပေါ်ချိန်ကို စစ်ပါ။'],
+      ['Audio levels','အသံအတိုးအကျယ်','Balance voice and background sound.','အသံပြောနှင့် နောက်ခံအသံကို ညှိပါ။','Adjust audio on a sample clip and listen to the result.','နမူနာ clip ၏ အသံကို ညှိပြီး ပြန်နားထောင်ပါ။'],
+      ['Simple transitions','ရိုးရှင်းသော အကူးအပြောင်း','Choose a transition that fits the story.','ဇာတ်ကြောင်းနှင့် ကိုက်ညီသော transition ရွေးပါ။','Try one transition between two clips and compare with a cut.','Clip နှစ်ခုကြား transition တစ်ခု စမ်းပြီး ရိုးရိုးဖြတ်ဆက်မှုနှင့် နှိုင်းယှဉ်ပါ။'],
+      ['Weekly review','အပတ်စဉ် ပြန်လည်သုံးသပ်ခြင်း','Assemble and review a short edit.','တည်းဖြတ်မှုတိုတစ်ခု စုစည်းပြီး ပြန်ကြည့်ပါ။','Export a short draft using available free options and review it.','အခမဲ့ရွေးချယ်စရာများဖြင့် မူကြမ်းတိုတစ်ခု export လုပ်ပြီး ပြန်ကြည့်ပါ။']
+    ],
+    content: [
+      ['Choose a topic','ခေါင်းစဉ် ရွေးခြင်း','Identify an audience and a useful topic.','ပရိသတ်နှင့် အသုံးဝင်သော ခေါင်းစဉ်ကို ရွေးပါ။','Write three topic ideas for a beginner audience.','အစပြုသူများအတွက် ခေါင်းစဉ်စိတ်ကူးသုံးခုရေးပါ။'],
+      ['Audience questions','ပရိသတ် မေးခွန်းများ','Define a question your content can answer.','Content က ဖြေနိုင်မည့် မေးခွန်းကို သတ်မှတ်ပါ။','Write one audience question and a short answer.','ပရိသတ်မေးခွန်းတစ်ခုနှင့် အဖြေတိုတစ်ခု ရေးပါ။'],
+      ['Outline a story','ဇာတ်ကြောင်း အကြမ်းရေးခြင်း','Structure an opening, middle and ending.','အစ၊ အလယ်၊ အဆုံးကို စီစဉ်ပါ။','Outline a three-part video about a simple skill.','ကျွမ်းကျင်မှုတစ်ခုအတွက် အပိုင်းသုံးပိုင်းပါ ဗီဒီယိုအကြမ်းရေးပါ။'],
+      ['Write a hook','အစဆွဲဆောင်မှု ရေးခြင်း','Write an honest opening line.','အကြောင်းအရာနှင့် ကိုက်ညီသော အစစာကြောင်းရေးပါ။','Draft three opening lines and choose one.','အစစာကြောင်းသုံးခုရေးပြီး တစ်ခုရွေးပါ။'],
+      ['Storyboard','Storyboard ရေးခြင်း','Plan visuals alongside narration.','ပုံရိပ်နှင့် ပြောစကားကို တွဲစီစဉ်ပါ။','Sketch three frames with a line of narration each.','ပြောစကားတစ်ကြောင်းစီပါသော ပုံကြမ်းသုံးကွက်ရေးပါ။'],
+      ['Create a draft','မူကြမ်း ဖန်တီးခြင်း','Turn an outline into a short draft.','အကြမ်းအစီအစဉ်ကို မူကြမ်းတိုအဖြစ် ပြောင်းပါ။','Create a 30-second script and read it aloud.','စက္ကန့် ၃၀ စာ script ရေးပြီး အသံထွက်ဖတ်ပါ။'],
+      ['Weekly review','အပတ်စဉ် ပြန်လည်သုံးသပ်ခြင်း','Improve a draft using feedback.','တုံ့ပြန်ချက်ဖြင့် မူကြမ်းကို တိုးတက်အောင်လုပ်ပါ။','Review your script for clarity and revise one section.','Script ကို ရှင်းလင်းမှုအတွက် ပြန်ကြည့်ပြီး အပိုင်းတစ်ခု ပြင်ပါ။']
+    ]
+  };
+  function getLessons(day) {
+    if (!Number.isInteger(day) || day < 1 || day > 7) return {};
+    return Object.fromEntries(Object.entries(lessons).map(([id, rows]) => {
+      const [title,titleMy,objective,objectiveMy,exercise,exerciseMy] = rows[day-1];
+      return [id,{title:[title,titleMy],objective:[objective,objectiveMy],exercise:[exercise,exerciseMy]}];
+    }));
+  }
+  const api = {getLessons, availableDays:7};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.EDLessons = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const lessons = typeof module !== 'undefined' && module.exports ? require('./lessons.js') : root.EDLessons;
+  const KEY = 'edwrld365_workspace_v2';
+  const LEGACY_KEY = 'edwrld365_workspace_v1';
+  const TRACKS = [
+    {id:'ai',icon:'sparkles',color:'#70d8ff',bg:'#143e5a',en:'AI',my:'AI'},
+    {id:'english',icon:'message',color:'#7fc6ff',bg:'#173b65',en:'English',my:'အင်္ဂလိပ်'},
+    {id:'python',icon:'calculator',color:'#72e1bf',bg:'#123f42',en:'Python',my:'Python'},
+    {id:'capcut',icon:'monitor',color:'#c2aaff',bg:'#32315b',en:'CapCut',my:'CapCut'},
+    {id:'content',icon:'target',color:'#ffd18a',bg:'#493a2a',en:'Content Creation',my:'Content Creation'}
+  ];
+  const LEGACY_TRACKS = [
+    {id:'language',en:'Language',my:'ဘာသာစကား',tasks:['Read a short passage','Practice five new words','Write or speak a few sentences'],tasksMy:['စာပိုဒ်တိုတစ်ပိုဒ် ဖတ်ပါ','စကားလုံးအသစ် ငါးလုံး လေ့ကျင့်ပါ','ဝါကျအနည်းငယ် ရေးပါ သို့မဟုတ် ပြောပါ']},
+    {id:'math',en:'Mathematics',my:'သင်္ချာ',tasks:['Review one concept','Solve three practice problems','Explain your solution'],tasksMy:['သဘောတရားတစ်ခု ပြန်လေ့လာပါ','လေ့ကျင့်ခန်း သုံးပုဒ် ဖြေပါ','ဖြေရှင်းပုံကို ရှင်းပြပါ']},
+    {id:'digital',en:'Digital skills',my:'ဒစ်ဂျစ်တယ် ကျွမ်းကျင်မှု',tasks:['Learn one tool or feature','Try it in a small exercise','Save an example of your work'],tasksMy:['ကိရိယာ သို့မဟုတ် လုပ်ဆောင်ချက်တစ်ခု လေ့လာပါ','လေ့ကျင့်ခန်းတိုဖြင့် စမ်းပါ','လုပ်ဆောင်ချက် နမူနာတစ်ခု သိမ်းပါ']},
+    {id:'creative',en:'Creative practice',my:'ဖန်တီးမှု လေ့ကျင့်ခန်း',tasks:['Collect an idea or inspiration','Make a small creative draft','Review and improve your draft'],tasksMy:['စိတ်ကူး သို့မဟုတ် အကြံတစ်ခု စုပါ','ဖန်တီးမှု မူကြမ်းတိုတစ်ခု ပြုလုပ်ပါ','မူကြမ်းကို ပြန်ကြည့်ပြီး တိုးတက်အောင်လုပ်ပါ']},
+    {id:'growth',en:'Personal growth',my:'ကိုယ်ပိုင်တိုးတက်မှု',tasks:['Choose one priority for today','Spend time on a healthy habit','Reflect on what you learned'],tasksMy:['ယနေ့အတွက် ဦးစားပေးတစ်ခု ရွေးပါ','ကျန်းမာသော အလေ့အကျင့်တစ်ခု လုပ်ပါ','သင်ယူခဲ့သမျှကို ပြန်လည်သုံးသပ်ပါ']}
+  ];
+  const PHASES = [
+    {end:30,en:'Build foundations',my:'အခြေခံ တည်ဆောက်ခြင်း',desc:'Explore the tracks and establish a daily routine.',descMy:'သင်ယူမှုလမ်းကြောင်းများကို စမ်းသပ်ပြီး နေ့စဉ်အလေ့အကျင့် တည်ဆောက်ပါ။'},
+    {end:90,en:'Develop consistency',my:'ပုံမှန် လေ့ကျင့်ခြင်း',desc:'Repeat core skills and review your progress weekly.',descMy:'အဓိကကျွမ်းကျင်မှုများကို လေ့ကျင့်ပြီး အပတ်စဉ် တိုးတက်မှုကို ပြန်ကြည့်ပါ။'},
+    {end:180,en:'Apply your skills',my:'ကျွမ်းကျင်မှုကို အသုံးချခြင်း',desc:'Use what you learn in small projects and exercises.',descMy:'သင်ယူထားသည်များကို ပရောဂျက်ငယ်များတွင် အသုံးချပါ။'},
+    {end:270,en:'Deepen your practice',my:'ပိုမိုနက်ရှိုင်းစွာ လေ့ကျင့်ခြင်း',desc:'Take on more challenging work and refine your approach.',descMy:'ပိုမိုခက်ခဲသော လုပ်ငန်းများကို လုပ်ဆောင်ပြီး နည်းလမ်းများကို ပြင်ဆင်ပါ။'},
+    {end:365,en:'Reflect and consolidate',my:'ပြန်လည်သုံးသပ်ခြင်း',desc:'Review your work and plan the next learning cycle.',descMy:'လုပ်ဆောင်ခဲ့သမျှကို ပြန်ကြည့်ပြီး နောက်တစ်ဆင့်အတွက် စီစဉ်ပါ။'}
+  ];
+  const STEPS = [
+    ['Review the objective','ရည်ရွယ်ချက်ကို ပြန်ကြည့်ပါ'],
+    ['Complete the exercise','လေ့ကျင့်ခန်းကို ပြီးဆုံးအောင်လုပ်ပါ'],
+    ['Review your result','ရလဒ်ကို ပြန်သုံးသပ်ပါ']
+  ];
+  const LEGACY_IDS = LEGACY_TRACKS.flatMap(t => t.tasks.map((_,i) => t.id+'-'+i));
+  const TOTAL = TRACKS.length * STEPS.length;
+  function localDate(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function validDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s+'T00:00:00Z')) && new Date(s+'T00:00:00Z').toISOString().slice(0,10) === s; }
+  function validStart(s) { return validDate(s) && s >= '1900-01-01' && s <= '9998-12-31'; }
+  function dayDiff(a,b) { return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000); }
+  function addDays(s,n) { return new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10); }
+  function shiftMonth(month,amount) {
+    const [year,number]=month.split('-').map(Number), index=year*12+number-1+amount;
+    const y=Math.floor(index/12), m=index-y*12+1;
+    return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}`;
+  }
+  function calendarCells(month) {
+    const first=month+'-01';
+    if (!validDate(first)) return [];
+    const [year,number]=month.split('-').map(Number);
+    const offset=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7;
+    const days=new Date(Date.UTC(year,number,0)).getUTCDate();
+    const size=Math.ceil((offset+days)/7)*7;
+    return Array.from({length:size},(_,i) => i < offset || i >= offset+days ? null : `${month}-${String(i-offset+1).padStart(2,'0')}`);
+  }
+  function fresh(today = localDate()) { return {version:2,start:today,language:'en',days:{},legacy:null}; }
+  function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+  function validTask(id) {
+    const match = /^day-([1-9]\d{0,2})-(ai|english|python|capcut|content)-([0-2])$/.exec(id);
+    return !!match && Number(match[1]) <= 365;
+  }
+  function taskId(day,track,step) { return `day-${day}-${track}-${step}`; }
+  function validateDays(days, isLegacy) {
+    if (!record(days)) throw new Error('Invalid days');
+    for (const [date,day] of Object.entries(days)) {
+      if (!validDate(date) || !record(day) || !record(day.tasks) || typeof day.note !== 'string' || day.note.length > 10000) throw new Error('Invalid day');
+      for (const [id,value] of Object.entries(day.tasks)) {
+        if (!(isLegacy ? LEGACY_IDS.includes(id) : validTask(id)) || typeof value !== 'boolean') throw new Error('Invalid task');
+      }
+    }
+  }
+  function validateLegacy(raw) {
+    if (!record(raw) || raw.version !== 1 || !validStart(raw.start) || !['en','my'].includes(raw.language)) throw new Error('Invalid version 1 backup');
+    validateDays(raw.days,true);
+    return raw;
+  }
+  function validate(raw) {
+    if (!record(raw) || raw.version !== 2 || !validStart(raw.start) || !['en','my'].includes(raw.language)) throw new Error('Invalid version 2 backup');
+    validateDays(raw.days,false);
+    if (raw.legacy !== null) validateLegacy(raw.legacy);
+    return raw;
+  }
+  function migrate(raw) {
+    validateLegacy(raw);
+    const next = fresh(raw.start);
+    next.language = raw.language;
+    next.legacy = JSON.parse(JSON.stringify(raw));
+    for (const [date,day] of Object.entries(raw.days)) next.days[date] = {tasks:{},note:day.note};
+    return next;
+  }
+  function parseBackup(raw) { return raw?.version === 1 ? migrate(raw) : validate(raw); }
+  // Combine completed tasks. Different notes or schedules require a separate decision.
+  function merge(current,incoming) {
+    validate(current); validate(incoming);
+    if (current.start !== incoming.start) throw new Error('Different start dates');
+    if (current.legacy && incoming.legacy && JSON.stringify(current.legacy) !== JSON.stringify(incoming.legacy)) throw new Error('Different legacy records');
+    const result = JSON.parse(JSON.stringify(current));
+    if (!result.legacy && incoming.legacy) result.legacy = JSON.parse(JSON.stringify(incoming.legacy));
+    for (const [date,day] of Object.entries(incoming.days)) {
+      const target = ensureDay(result,date);
+      if (target.note && day.note && target.note !== day.note) throw new Error('Different notes');
+      if (!target.note) target.note = day.note;
+      for (const [id,done] of Object.entries(day.tasks)) if (done) target.tasks[id] = true;
+    }
+    return result;
+  }
+  function dayNumber(date,start) { return Math.max(1,Math.min(365,dayDiff(date,start)+1)); }
+  function count(state,date) {
+    const day = dayNumber(date,state.start), tasks = state.days[date]?.tasks || {};
+    if (date < state.start || date > addDays(state.start,364) || !Object.keys(lessons.getLessons(day)).length) return 0;
+    return TRACKS.reduce((sum,t) => sum + STEPS.filter((_,i) => tasks[taskId(day,t.id,i)] === true).length,0);
+  }
+  function streak(state,today = localDate()) {
+    let d = today, n = 0;
+    if (count(state,d) !== TOTAL) d = addDays(d,-1);
+    while (n < 365 && count(state,d) === TOTAL) { n++; d=addDays(d,-1); }
+    return n;
+  }
+  function completedDays(state) { return Object.keys(state.days).filter(date => count(state,date) === TOTAL).length; }
+  function ensureDay(state,date) { if (!state.days[date]) state.days[date] = {tasks:{},note:''}; return state.days[date]; }
+  const api = {KEY,LEGACY_KEY,TRACKS,LEGACY_TRACKS,PHASES,STEPS,TOTAL,LEGACY_IDS,validTask,taskId,localDate,validDate,validStart,dayDiff,addDays,shiftMonth,calendarCells,fresh,validate,validateLegacy,migrate,parseBackup,merge,count,streak,completedDays,dayNumber,ensureDay,getLessons:lessons.getLessons,availableDays:lessons.availableDays};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.EDCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const C = window.EDCore;
+  const $ = id => document.getElementById(id);
+  const strings = {
+    workspace:['Learning workspace','သင်ယူမှု လုပ်ငန်းခွင်'],workspaceLabel:['Workspace','လုပ်ငန်းခွင်'],
+    dashboard:['Dashboard','ဒက်ရှ်ဘုတ်'],learning:['Learning tracks','သင်ယူမှု လမ်းကြောင်းများ'],journal:['Journal','မှတ်စု'],roadmap:['Roadmap','လမ်းပြမြေပုံ'],
+    localWorkspace:['Local workspace','ဤစက်ရှိ လုပ်ငန်းခွင်'],localDescription:['Your data stays in this browser.','ဒေတာကို ဤဘရောက်ဇာတွင် သိမ်းဆည်းသည်။'],settings:['Settings & backup','ဆက်တင်နှင့် အရန်သိမ်းခြင်း'],
+    startDate:['Journey start date','စတင်သည့်ရက်'],startHelp:['Day numbers are counted from this date.','နေ့နံပါတ်များကို ဤရက်မှ စတင်တွက်ချက်သည်။'],backup:['Backup','အရန်ဖိုင်'],
+    backupHelp:['Export your progress and journal as a JSON file. Importing replaces the current workspace after confirmation.','တိုးတက်မှုနှင့် မှတ်စုများကို JSON ဖိုင်အဖြစ် သိမ်းနိုင်သည်။ ပြန်သွင်းပါက အတည်ပြုပြီးနောက် လက်ရှိဒေတာကို အစားထိုးမည်။'],
+    export:['Export backup','အရန်ဖိုင် ထုတ်ယူရန်'],import:['Import backup','အရန်ဖိုင် ပြန်သွင်းရန်'],
+    dashboardIntro:['A daily view of your learning and progress.','နေ့စဉ် သင်ယူမှုနှင့် တိုးတက်မှုကို ကြည့်ပါ။'],
+    heroTag:['Your 365-day journey','၃၆၅ ရက် သင်ယူမှုခရီး'],heroTitle:['Your learning journey','သင်ယူမှုခရီးစဉ်'],
+    heroText:['Build skills one day at a time across five learning tracks.','သင်ယူမှုလမ်းကြောင်း ငါးခုကို နေ့စဉ် လေ့ကျင့်ပြီး ကျွမ်းကျင်မှု တည်ဆောက်ပါ။'],
+    openPlan:['Open daily plan','နေ့စဉ်အစီအစဉ် ကြည့်ရန်'],day:['Day','နေ့'],of:['of','/'],dailyProgress:['Daily progress','နေ့စဉ်တိုးတက်မှု'],tasksFinished:['Tasks finished','ပြီးဆုံးသော လုပ်ငန်းများ'],streak:['Current streak','ဆက်တိုက် ပြီးဆုံးသည့်ရက်'],days:['days','ရက်'],
+    dailyPlan:['Daily plan','နေ့စဉ်အစီအစဉ်'],planHelp:['Check off activities as you complete them.','ပြီးဆုံးသည့် လုပ်ငန်းများကို အမှန်ခြစ်ပါ။'],complete:['complete','ပြီးဆုံး'],activities:['activities','လုပ်ငန်းများ'],today:['Today','ယနေ့'],previous:['Previous day','ယခင်နေ့'],next:['Next day','နောက်နေ့'],
+    journalHelp:['Capture what you learned today.','ယနေ့ သင်ယူခဲ့သည်များကို မှတ်တမ်းတင်ပါ။'],notePlaceholder:['What did you learn? What will you try next?','ဘာတွေ သင်ယူခဲ့ပါသလဲ။ နောက်တစ်ကြိမ် ဘာစမ်းမလဲ။'],
+    saved:['Saved locally','ဤစက်တွင် သိမ်းပြီး'],savingError:['Storage unavailable. Export a backup to keep your changes.','သိမ်းဆည်း၍မရပါ။ ပြောင်းလဲမှုများကို အရန်ဖိုင် ထုတ်ယူပါ။'],
+    roadmapHelp:['Five stages across your year.','တစ်နှစ်တာအတွက် အဆင့်ငါးဆင့်။'],viewRoadmap:['View roadmap','လမ်းပြမြေပုံ ကြည့်ရန်'],
+    learningIntro:['Explore your five daily learning tracks.','နေ့စဉ် သင်ယူမှုလမ်းကြောင်း ငါးခုကို ကြည့်ပါ။'],journalIntro:['Write and revisit your daily reflections.','နေ့စဉ် မှတ်စုများ ရေးသားပြီး ပြန်ကြည့်ပါ။'],
+    entries:['Journal entries','မှတ်စုစာရင်း'],emptyJournal:['No journal entries yet. Write a note for the selected day.','မှတ်စုမရှိသေးပါ။ ရွေးထားသောနေ့အတွက် မှတ်စုရေးပါ။'],open:['Open','ဖွင့်ရန်'],
+    roadmapIntro:['A guide to the stages of your 365-day journey.','၃၆၅ ရက် သင်ယူမှုခရီး၏ အဆင့်များ။'],current:['Current stage','လက်ရှိအဆင့်'],stage:['Stage','အဆင့်'],
+    importConfirm:['Replace this workspace with the selected backup? Export your current data first if you want to keep it.','ရွေးထားသော အရန်ဖိုင်ဖြင့် လက်ရှိဒေတာကို အစားထိုးမလား။ လက်ရှိဒေတာကို သိမ်းလိုပါက အရင် အရန်ထုတ်ယူပါ။'],
+    imported:['Backup imported.','အရန်ဖိုင် ပြန်သွင်းပြီးပါပြီ။'],invalid:['Could not read this backup. Choose a valid EDWRLD 365 JSON file.','အရန်ဖိုင်ကို မဖတ်နိုင်ပါ။ မှန်ကန်သော EDWRLD 365 JSON ဖိုင်ကို ရွေးပါ။'],
+    exported:['Backup exported.','အရန်ဖိုင် ထုတ်ယူပြီးပါပြီ။'],importFailed:['Could not save the imported workspace. Your current data was kept.','ပြန်သွင်းထားသော ဒေတာကို မသိမ်းနိုင်ပါ။ လက်ရှိဒေတာကို ဆက်ထိန်းထားသည်။'],
+    dateLabel:['Selected date','ရွေးထားသောရက်'],close:['Close','ပိတ်ရန်'],
+    history:['Previous records','ယခင်မှတ်တမ်းများ'],historyHelp:['Review earlier progress and notes.','ယခင်တိုးတက်မှုနှင့် မှတ်စုများကို ကြည့်ပါ။'],
+    pendingTitle:['Previous workspace found','ယခင်လုပ်ငန်းခွင်ကို တွေ့ရှိသည်'],pendingHelp:['Export a copy first, then migrate. Your version 1 data will remain unchanged.','အရန်ဖိုင်အရင်ထုတ်ပြီး ဒေတာကူးပြောင်းပါ။ Version 1 ဒေတာကို မပြောင်းပါ။'],
+    exportOld:['Export original data','မူရင်းဒေတာ ထုတ်ယူရန်'],migrate:['Migrate to version 2','Version 2 သို့ ကူးပြောင်းရန်'],
+    migrationConfirm:['Create version 2 from the previous workspace? The original will be kept.','ယခင်လုပ်ငန်းခွင်မှ Version 2 ဖန်တီးမလား။ မူရင်းကို ဆက်ထိန်းထားပါမည်။'],
+    recoveryTitle:['Workspace needs recovery','ဒေတာ ပြန်လည်ရယူရန်လိုသည်'],recoveryHelp:['Saved data could not be read. Changes are paused. Export the original data or import a valid backup.','သိမ်းထားသော ဒေတာကို မဖတ်နိုင်ပါ။ ပြောင်းလဲမှုများ ရပ်ထားသည်။ မူရင်းကို ထုတ်ယူပါ သို့မဟုတ် မှန်ကန်သော အရန်ဖိုင် ပြန်သွင်းပါ။'],
+    migrationFailed:['Could not create the new workspace. The original data was kept.','လုပ်ငန်းခွင်အသစ် မဖန်တီးနိုင်ပါ။ မူရင်းဒေတာကို ထိန်းထားသည်။'],
+    lessonObjective:['Objective','ရည်ရွယ်ချက်'],lessonExercise:['Exercise','လေ့ကျင့်ခန်း'],lessonPending:['Lessons for this day are in preparation. The first 7 days are available now.','ဤနေ့အတွက် သင်ခန်းစာများ ပြင်ဆင်ဆဲဖြစ်သည်။ ပထမ ၇ ရက်ကို အသုံးပြုနိုင်သည်။'],
+    mergeHelp:['Import combines completed tasks and non-conflicting notes. Different notes or start dates require a separate decision.','ပြန်သွင်းရာတွင် ပြီးဆုံးသော လုပ်ငန်းများနှင့် မကွဲလွဲသော မှတ်စုများကို ပေါင်းစပ်သည်။ မှတ်စု သို့မဟုတ် စတင်ရက် မတူပါက သီးခြားဆုံးဖြတ်ရန်လိုသည်။'],
+    mergeConfirm:['Combine this backup with the current workspace? Existing completed tasks and notes will be kept.','အရန်ဖိုင်ကို လက်ရှိလုပ်ငန်းခွင်နှင့် ပေါင်းစပ်မလား။ ပြီးဆုံးသော လုပ်ငန်းများနှင့် မှတ်စုများကို ထိန်းထားမည်။'],
+    conflict:['Backup was not imported. Start dates, notes or previous records differ. Export both copies and resolve the differences first.','အရန်ဖိုင်ကို မသွင်းပါ။ စတင်ရက်၊ မှတ်စု သို့မဟုတ် ယခင်မှတ်တမ်းများ ကွဲလွဲနေသည်။ နှစ်ခုလုံးကို ထုတ်ယူပြီး အရင်စစ်ဆေးပါ။'],
+    changeStart:['Change the start date? Dated records will be kept. Some tasks may appear in previous records if the lesson dates change.','စတင်ရက် ပြောင်းမလား။ ရက်စွဲပါမှတ်တမ်းများကို ထိန်းထားမည်။ သင်ခန်းစာရက် ပြောင်းလျှင် အချို့လုပ်ငန်းများကို ယခင်မှတ်တမ်းများတွင် တွေ့ရနိုင်သည်။'],
+    noHistory:['No previous records yet.','ယခင်မှတ်တမ်း မရှိသေးပါ။'],legacyLabel:['Version 1 progress','Version 1 တိုးတက်မှု'],offSchedule:['Other saved tasks','အခြား သိမ်းထားသော လုပ်ငန်းများ'],
+    conflictTitle:['Workspace changed in another tab','အခြား tab တွင် ဒေတာပြောင်းလဲသွားသည်'],conflictHelp:['Saving is paused. Export this session before reloading to review the latest workspace.','သိမ်းဆည်းမှု ရပ်ထားသည်။ လက်ရှိ session ကို ထုတ်ယူပြီး နောက်ဆုံးဒေတာကို ပြန်ဖွင့်ကြည့်ပါ။'],reload:['Reload workspace','လုပ်ငန်းခွင် ပြန်ဖွင့်ရန်'],
+    calendar:['Calendar','ပြက္ခဒိန်'],calendarHelp:['Select a date to review its plan and journal.','အစီအစဉ်နှင့် မှတ်စုကို ကြည့်ရန် ရက်စွဲရွေးပါ။'],
+    previousMonth:['Previous month','ယခင်လ'],nextMonth:['Next month','နောက်လ'],calendarView:['Open calendar','ပြက္ခဒိန်ဖွင့်ရန်'],
+    calendarDone:['Complete','ပြီးဆုံး'],calendarPartial:['In progress','လုပ်ဆောင်ဆဲ'],calendarNote:['Journal note','မှတ်စု'],
+    daysCompleted:['Days completed','ပြီးဆုံးသောရက်များ'],selectedDay:['Selected day','ရွေးထားသောနေ့'],viewPlan:['View daily plan','နေ့စဉ်အစီအစဉ် ကြည့်ရန်']
+  };
+  const paths = {
+    dashboard:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+    book:'<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/>',
+    journal:'<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18M11 8h5M11 12h5"/>',
+    map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.7 2.3-2 .9L4 5.4 2.5 8l1.8 1.7v2.6L2.5 14 4 16.6l2.3-.8 2 .9L9 19h3l.7-2.3 2-.9 2.3.8 1.5-2.6-1.8-1.7V9.7L18.5 8 17 5.4l-2.3.8-2-.9L12 3z"/>',
+    chart:'<path d="M4 20h16M7 16v-4M12 16V8M17 16V4"/>',check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/>',
+    flame:'<path d="M12 22c4.5 0 7-3.1 7-7.1 0-3.3-1.8-6.2-5.2-9.1.2 3.2-1.1 4.3-2.1 5.1C11.4 7.4 9.7 5 8 3c.1 4.2-3 7.1-3 11.5C5 19 8 22 12 22z"/>',
+    message:'<path d="M20 11a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 16-5zM8 10h8M8 13h5"/>',
+    calculator:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h2M14 14h2M8 18h2M14 18h2"/>',
+    monitor:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    sparkles:'<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2zM19 2v4M17 4h4"/>',
+    target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>'
+  };
+  const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || ''}</svg>`;
+  const escape = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  let state = C.fresh(), storageOK = true, mode = 'ready', originalRaw = null, originalKey = null, lastRaw = null;
+  try {
+    const saved = localStorage.getItem(C.KEY);
+    if (saved !== null) { originalRaw=saved; lastRaw=saved; originalKey=C.KEY; state=C.validate(JSON.parse(saved)); }
+    else {
+      const old=localStorage.getItem(C.LEGACY_KEY);
+      if (old !== null) { originalRaw=old; originalKey=C.LEGACY_KEY; state=C.migrate(JSON.parse(old)); mode='pending'; }
+    }
+  } catch (_) { mode='recovery'; storageOK=false; }
+  let selected = clampDate(C.localDate()), calendarMonth = selected.slice(0,7), page = getPage(), toastTimer;
+  function t(key) { return (strings[key] || [key,key])[state.language === 'my' ? 1 : 0]; }
+  function getPage() { const p = location.hash.slice(1); return ['dashboard','learning','calendar','journal','roadmap','history'].includes(p) ? p : 'dashboard'; }
+  function clampDate(date) { const end = C.addDays(state.start,364); return date < state.start ? state.start : date > end ? end : date; }
+  function selectDate(date) { selected=clampDate(date); calendarMonth=selected.slice(0,7); }
+  function monthText(month) { const [y,m]=month.split('-').map(Number); return new Intl.DateTimeFormat(state.language === 'my' ? 'my-MM' : 'en-US',{month:'long',year:'numeric'}).format(new Date(y,m-1,1)); }
+  function save() { if (mode !== 'ready') return false; try { writeNew(state); storageOK=true; } catch (_) { storageOK=false; } return storageOK; }
+  function writeNew(next) {
+    C.validate(next);
+    if (localStorage.getItem(C.KEY) !== lastRaw) { mode='conflict'; throw new Error('Workspace changed'); }
+    const raw=JSON.stringify(next);
+    localStorage.setItem(C.KEY,raw);
+    if (localStorage.getItem(C.KEY) !== raw) throw new Error('Readback failed');
+    lastRaw=raw;
+  }
+  function dateText(s) { const [y,m,d] = s.split('-').map(Number); return new Intl.DateTimeFormat(state.language === 'my' ? 'my-MM' : 'en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(y,m-1,d)); }
+  function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'),3000); }
+  function download(raw,name) {
+    const blob=new Blob([raw],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=`edwrld365-${name}-${C.localDate()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1000); toast(t('exported'));
+  }
+  function report(message) { $('settingsStatus').textContent=message; $('settingsStatus').className='status error'; toast(message); }
+  function summary(raw) {
+    const days=Object.values(raw.days), tasks=days.reduce((n,d) => n+Object.values(d.tasks).filter(Boolean).length,0), notes=days.filter(d => d.note.trim()).length;
+    return state.language === 'my' ? `စတင်ရက် ${raw.start} · လုပ်ငန်း ${tasks} · မှတ်စု ${notes}` : `Start ${raw.start} · ${tasks} completed tasks · ${notes} notes`;
+  }
+  function phaseIndex() { const n = C.dayNumber(selected,state.start); return C.PHASES.findIndex(p => n <= p.end); }
+  function phaseName(p) { return p[state.language]; }
+  function heroArt() { return `<svg class="hero-art" viewBox="0 0 440 280" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs><linearGradient id="topG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8faff"/><stop offset="1" stop-color="#48bbef"/></linearGradient><linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#57cafa"/><stop offset="1" stop-color="#1674c4"/></linearGradient><linearGradient id="sideG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#218edb"/><stop offset="1" stop-color="#124675"/></linearGradient><radialGradient id="glowG"><stop stop-color="#4ddfff" stop-opacity=".4"/><stop offset="1" stop-color="#2089ed" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="245" cy="155" rx="180" ry="120" fill="url(#glowG)"/>
+    <g fill="none" stroke="#70d7ff" stroke-opacity=".32"><ellipse cx="243" cy="150" rx="171" ry="69" transform="rotate(-17 243 150)"/><ellipse cx="243" cy="150" rx="143" ry="55" transform="rotate(-17 243 150)"/><ellipse cx="243" cy="150" rx="118" ry="43" transform="rotate(-17 243 150)"/><path d="M80 198C167 250 338 245 413 136" stroke-dasharray="3 6"/></g>
+    <g stroke="#93e6ff" stroke-opacity=".7" stroke-linejoin="round"><path d="m132 185 105-47 113 48-106 48z" fill="#278ed0"/><path d="m132 185 112 49v12l-112-49z" fill="#17639b"/><path d="m244 234 106-48v12l-106 48z" fill="#104876"/>
+    <path d="m147 164 90-42 99 43-91 42z" fill="url(#topG)"/><path d="m147 164 98 43v12l-98-43z" fill="url(#faceG)"/><path d="m245 207 91-42v12l-91 42z" fill="url(#sideG)"/>
+    <path d="m166 142 72-34 81 35-73 36z" fill="url(#topG)"/><path d="m166 142 80 37v15l-80-37z" fill="url(#faceG)"/><path d="m246 179 73-36v15l-73 36z" fill="url(#sideG)"/>
+    <path d="m195 104 45-22 49 23-46 23z" fill="#c5f6ff"/><path d="m195 104 48 24v37l-48-24z" fill="url(#faceG)"/><path d="m243 128 46-23v37l-46 23z" fill="url(#sideG)"/></g>
+    <g fill="#a6efff"><path d="m148 72 2.5 7.5 7.5 2.5-7.5 2.5L148 92l-2.5-7.5L138 82l7.5-2.5z"/><path d="m333 58 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="369" cy="115" r="3"/><circle cx="116" cy="138" r="2.5"/><circle cx="305" cy="81" r="2"/></g>
+    <g fill="#6ad8ff" stroke="#a8edff" stroke-width=".7"><path d="m116 105 8-4 8 4-8 4z"/><path d="m116 105 8 4v8l-8-4z" fill="#278ac4"/><path d="m124 109 8-4v8l-8 4z" fill="#175a91"/><path d="m356 161 8-4 8 4-8 4z"/><path d="m356 161 8 4v8l-8-4z" fill="#278ac4"/><path d="m364 165 8-4v8l-8 4z" fill="#175a91"/></g></svg>`; }
+  function nav() {
+    document.documentElement.lang = state.language === 'my' ? 'my' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    $('navigation').innerHTML = [['dashboard','dashboard'],['learning','book'],['calendar','calendar'],['journal','journal'],['roadmap','map'],['history','journal']].map(([p,i]) => `<a href="\u0023${p}" class="nav-link ${page === p ? 'active' : ''}" ${page === p ? 'aria-current="page"' : ''}>${icon(i)}<span>${t(p)}</span></a>`).join('');
+    $('currentPage').textContent = t(page); $('languageButton').textContent = state.language === 'my' ? 'English' : 'မြန်မာ';
+    $('settingsIcon').innerHTML = icon('settings'); $('settingsButton').setAttribute('aria-label',t('settings')); $('closeDialog').setAttribute('aria-label',t('close'));
+    $('todayBadge').textContent=dateText(C.localDate());
+  }
+  function heading(title,desc) { return `<h1 class="page-title">${title}</h1><p class="page-intro">${desc}</p>`; }
+  function dateControls() {
+    const end = C.addDays(state.start,364);
+    return `<div class="date-controls"><button class="icon-button" data-date-step="-1" aria-label="${t('previous')}" ${selected <= state.start ? 'disabled' : ''}>${icon('left')}</button><button class="icon-button" data-date-step="1" aria-label="${t('next')}" ${selected >= end ? 'disabled' : ''}>${icon('right')}</button><button class="today-button" data-today>${t('today')}</button><input class="date-picker" type="date" aria-label="${t('dateLabel')}" id="selectedDate" min="${state.start}" max="${end}" value="${selected}"></div>`;
+  }
+  function stats() {
+    const n = C.count(state,selected), pct = Math.round(n/C.TOTAL*100), available=Object.keys(C.getLessons(C.dayNumber(selected,state.start))).length !== 0;
+    return `<div class="stats">
+      <div class="stat"><span class="stat-icon">${icon('chart')}</span><div><span class="stat-label">${t('dailyProgress')}</span><strong class="stat-value">${available ? pct+'%' : '—'}</strong></div></div>
+      <div class="stat"><span class="stat-icon teal">${icon('check')}</span><div><span class="stat-label">${t('tasksFinished')}</span><strong class="stat-value">${available ? n : '—'}<small>${available ? ' / '+C.TOTAL : ''}</small></strong></div></div>
+      <div class="stat"><span class="stat-icon amber">${icon('flame')}</span><div><span class="stat-label">${t('streak')}</span><strong class="stat-value">${C.streak(state)} <small>${t('days')}</small></strong></div></div>
+      <div class="stat"><span class="stat-icon violet">${icon('calendar')}</span><div><span class="stat-label">${t('daysCompleted')}</span><strong class="stat-value">${C.completedDays(state)}<small> / 365</small></strong></div></div>
+    </div>`;
+  }
+  function calendarPanel(expanded=false) {
+    const locale=state.language === 'my' ? 'my-MM' : 'en-US';
+    const weekdays=Array.from({length:7},(_,i) => {
+      const d=new Date(Date.UTC(2024,0,1+i));
+      return new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(d);
+    });
+    const minMonth=state.start.slice(0,7), maxMonth=C.addDays(state.start,364).slice(0,7), today=C.localDate();
+    const cells=C.calendarCells(calendarMonth).map(date => {
+      if (!date) return '<span class="calendar-blank" aria-hidden="true"></span>';
+      const enabled=date >= state.start && date <= C.addDays(state.start,364), n=C.count(state,date), note=!!state.days[date]?.note?.trim();
+      const status=n === C.TOTAL ? 'complete' : n ? 'partial' : '';
+      const label=[dateText(date),n === C.TOTAL ? t('calendarDone') : n ? t('calendarPartial') : '',note ? t('calendarNote') : ''].filter(Boolean).join(' · ');
+      return `<button class="calendar-day ${date === selected ? 'selected' : ''} ${date === today ? 'is-today' : ''} ${status}" data-calendar-date="${date}" aria-label="${escape(label)}" aria-pressed="${date === selected}" ${date === today ? 'aria-current="date"' : ''} ${enabled ? '' : 'disabled'}><span>${new Intl.NumberFormat(locale).format(Number(date.slice(-2)))}</span><i class="calendar-marks" aria-hidden="true">${status ? '<b></b>' : ''}${note ? '<b class="note-mark"></b>' : ''}</i></button>`;
+    }).join('');
+    return `<section class="panel calendar-panel ${expanded ? 'calendar-expanded' : ''}"><div class="panel-head"><div><h2>${t('calendar')}</h2><p class="subtext">${t('calendarHelp')}</p></div><span class="panel-icon">${icon('calendar')}</span></div>
+      <div class="calendar-toolbar"><strong>${monthText(calendarMonth)}</strong><div class="calendar-controls"><button class="icon-button" data-month-step="-1" aria-label="${t('previousMonth')}" ${calendarMonth <= minMonth ? 'disabled' : ''}>${icon('left')}</button><button class="icon-button" data-month-step="1" aria-label="${t('nextMonth')}" ${calendarMonth >= maxMonth ? 'disabled' : ''}>${icon('right')}</button></div></div>
+      <div class="calendar-grid">${weekdays.map(w => `<span class="weekday">${escape(w)}</span>`).join('')}${cells}</div>
+      <div class="calendar-legend"><span><i class="legend-dot progress-dot"></i>${t('calendarPartial')}</span><span><i class="legend-dot done-dot"></i>${t('calendarDone')}</span><span><i class="legend-dot note-dot"></i>${t('calendarNote')}</span></div>
+      ${expanded ? `<div class="panel-bottom"><span class="muted">${t('selectedDay')} · ${dateText(selected)}</span><a class="text-link" href="#learning">${t('viewPlan')} ${icon('arrow')}</a></div>` : `<div class="panel-bottom"><a class="text-link" href="#calendar">${t('calendarView')} ${icon('arrow')}</a></div>`}</section>`;
+  }
+  function plan() {
+    const day=C.dayNumber(selected,state.start), lessons=C.getLessons(day);
+    const n = C.count(state,selected), tasks = state.days[selected]?.tasks || {}, pct = Math.round(n/C.TOTAL*100);
+    return `<section class="panel" id="dailyPlan"><div class="panel-head"><div><h2>${t('dailyPlan')}</h2><p class="subtext">${t('planHelp')}</p></div><span class="day-pill">${t('day')} ${C.dayNumber(selected,state.start)}</span></div>
+      ${dateControls()}${!Object.keys(lessons).length ? `<p class="empty">${t('lessonPending')}</p>` : `<div class="progress-line" role="progressbar" aria-label="${t('dailyProgress')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><div class="progress-caption"><span>${n} / ${C.TOTAL} ${t('activities')}</span><strong>${pct}% ${t('complete')}</strong></div>
+      <div class="track-list">${C.TRACKS.map((tr,index) => { const lesson=lessons[tr.id], done=C.STEPS.filter((_,i) => tasks[C.taskId(day,tr.id,i)]).length; return `<details class="track" ${index === 0 ? 'open' : ''}><summary><span class="track-icon" style="--track-bg:${tr.bg};--track-color:${tr.color}">${icon(tr.icon)}</span><span class="track-info"><strong>${tr[state.language]}</strong><small>${lesson.title[state.language === 'my' ? 1 : 0]}</small></span><span class="track-count">${done}/${C.STEPS.length}</span><span class="chevron">${icon('down')}</span></summary><div class="tasks"><div class="lesson-detail"><p><strong>${t('lessonObjective')}</strong> · ${lesson.objective[state.language === 'my' ? 1 : 0]}</p><p><strong>${t('lessonExercise')}</strong> · ${lesson.exercise[state.language === 'my' ? 1 : 0]}</p></div>${C.STEPS.map((labels,i) => {const id=C.taskId(day,tr.id,i); return `<label class="task ${tasks[id] ? 'done' : ''}"><input type="checkbox" data-task="${id}" ${tasks[id] ? 'checked' : ''}><span>${labels[state.language === 'my' ? 1 : 0]}</span></label>`;}).join('')}</div></details>`; }).join('')}</div>`}</section>`;
+  }
+  function journalPanel() {
+    return `<section class="panel"><div class="panel-head"><div><h2>${t('journal')}</h2><p class="subtext">${t('journalHelp')}</p></div><span class="panel-icon">${icon('journal')}</span></div><div class="journal-date">${icon('calendar')} ${dateText(selected)}</div><textarea id="note" maxlength="10000" aria-label="${t('journal')}" placeholder="${t('notePlaceholder')}">${escape(state.days[selected]?.note || '')}</textarea><div class="journal-footer"><span id="noteStatus"><span class="live-dot"></span>${t(storageOK ? 'saved' : 'savingError')}</span><span id="noteCount">${(state.days[selected]?.note || '').length}/10000</span></div></section>`;
+  }
+  function roadmapPanel() {
+    return `<section class="panel"><div class="panel-head"><div><h2>${t('roadmap')}</h2><p class="subtext">${t('roadmapHelp')}</p></div><span class="panel-icon">${icon('map')}</span></div><div class="roadmap-list">${C.PHASES.map((p,i) => `<div class="phase ${i === phaseIndex() ? 'current' : ''}"><span class="phase-number">${i+1}</span><div><strong>${phaseName(p)}</strong><small>${t('day')} ${i ? C.PHASES[i-1].end+1 : 1}–${p.end}</small></div></div>`).join('')}</div><div class="panel-bottom"><a class="text-link" href="#roadmap">${t('viewRoadmap')} ${icon('arrow')}</a></div></section>`;
+  }
+  function historyPage() {
+    const legacy=state.legacy;
+    const old=legacy ? Object.entries(legacy.days).sort(([a],[b]) => b.localeCompare(a)) : [];
+    const other=Object.entries(state.days).map(([date,entry]) => {
+      const day=C.dayNumber(date,state.start);
+      const ids=Object.keys(entry.tasks).filter(id => entry.tasks[id] && (!Object.keys(C.getLessons(day)).length || !id.startsWith('day-'+day+'-') || date < state.start || date > C.addDays(state.start,364)));
+      const outside=date < state.start || date > C.addDays(state.start,364);
+      return {date,ids,note:outside ? entry.note : ''};
+    }).filter(x => x.ids.length || x.note).sort((a,b) => b.date.localeCompare(a.date));
+    const oldHtml=old.length ? `<h2>${t('legacyLabel')}</h2>${old.map(([date,entry]) => {
+      const labels=C.LEGACY_TRACKS.flatMap(tr => tr.tasks.flatMap((label,i) => entry.tasks[tr.id+'-'+i] ? [`<li>${escape(tr[state.language])} · ${escape(state.language === 'my' ? tr.tasksMy[i] : label)}</li>`] : []));
+      return `<article class="history-entry"><strong>${dateText(date)}</strong><ul>${labels.join('')}</ul><p>${escape(entry.note)}</p></article>`;
+    }).join('')}` : '';
+    const otherHtml=other.length ? `<h2>${t('offSchedule')}</h2>${other.map(x => `<article class="history-entry"><strong>${dateText(x.date)}</strong><p>${x.ids.map(escape).join(' · ')}</p><p>${escape(x.note)}</p></article>`).join('')}` : '';
+    return heading(t('history'),t('historyHelp')) + `<section class="panel full-width">${oldHtml || otherHtml ? oldHtml+otherHtml : `<p class="empty">${t('noHistory')}</p>`}</section>`;
+  }
+  function gatePage() {
+    const pending=mode === 'pending', conflict=mode === 'conflict';
+    const title=t(pending ? 'pendingTitle' : conflict ? 'conflictTitle' : 'recoveryTitle');
+    const help=t(pending ? 'pendingHelp' : conflict ? 'conflictHelp' : 'recoveryHelp');
+    return heading(title,help) + `<section class="panel full-width">${pending ? `<p class="muted">${summary(state.legacy)}</p>` : ''}<div class="button-row">${conflict ? `<button class="button secondary" data-export-session>${t('export')}</button><button class="button primary" data-reload>${t('reload')}</button>` : `${originalRaw !== null ? `<button class="button secondary" data-export-original>${t('exportOld')}</button>` : ''}${pending ? `<button class="button primary" data-migrate>${t('migrate')}</button>` : `<button class="button primary" data-import>${t('import')}</button>`}`}</div></section>`;
+  }
+  function render() {
+    nav();
+    if (mode !== 'ready') { $('main').innerHTML=gatePage(); return; }
+    let html = '';
+    if (page === 'dashboard') html = heading(t('dashboard'),t('dashboardIntro')) + `<section class="hero"><div class="hero-content"><div class="eyebrow"><span class="live-dot"></span>${t('heroTag')} · ${t('day')} ${C.dayNumber(selected,state.start)}/365</div><h2>${t('heroTitle')}</h2><p>${t('heroText')}</p><button class="button" data-open-plan>${t('openPlan')} ${icon('arrow')}</button></div>${heroArt()}</section>` + stats() + `<div class="content-grid">${plan()}<div class="column">${calendarPanel()}${journalPanel()}${roadmapPanel()}</div></div>`;
+    if (page === 'learning') html = heading(t('learning'),t('learningIntro')) + stats() + `<div class="full-width">${plan()}</div>`;
+    if (page === 'calendar') html=heading(t('calendar'),t('calendarHelp')) + `<div class="full-width">${calendarPanel(true)}</div>`;
+    if (page === 'journal') {
+      const entries = Object.entries(state.days).filter(([,v]) => v.note.trim()).sort(([a],[b]) => b.localeCompare(a));
+      html = heading(t('journal'),t('journalIntro')) + `<div class="content-grid"><div class="column"><div class="panel">${dateControls()}</div>${journalPanel()}</div><section class="panel"><h2>${t('entries')}</h2>${entries.length ? entries.map(([d,v]) => `<div class="journal-entry"><div><strong>${dateText(d)}</strong><p>${escape(v.note.slice(0,100))}${v.note.length > 100 ? '…' : ''}</p></div>${d >= state.start && d <= C.addDays(state.start,364) ? `<button class="button secondary" data-select-date="${d}">${t('open')}</button>` : ''}</div>`).join('') : `<p class="empty">${t('emptyJournal')}</p>`}</section></div>`;
+    }
+    if (page === 'roadmap') html = heading(t('roadmap'),t('roadmapIntro')) + `<section class="panel full-width">${C.PHASES.map((p,i) => `<article class="phase-card ${i === phaseIndex() ? 'current' : ''}"><div class="panel-head"><div><span class="day-pill">${t('stage')} ${i+1}</span><h3>${phaseName(p)}</h3></div>${i === phaseIndex() ? `<span class="day-pill">${t('current')}</span>` : ''}</div><p>${state.language === 'my' ? p.descMy : p.desc}</p><small>${t('day')} ${i ? C.PHASES[i-1].end+1 : 1}–${p.end}</small></article>`).join('')}</section>`;
+    if (page === 'history') html=historyPage();
+    if (!storageOK) html = `<p class="status error" role="alert">${t('savingError')}</p>` + html;
+    $('main').innerHTML = html;
+  }
+  function rerenderKeepingFocus(id) {
+    const open = [...document.querySelectorAll('.track')].map(d => d.open);
+    render(); document.querySelectorAll('.track').forEach((d,i) => d.open = !!open[i]);
+    const target = [...document.querySelectorAll('[data-task]')].find(el => el.dataset.task === id); if (target) target.focus({preventScroll:true});
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-date-step')) { selectDate(C.addDays(selected,Number(b.dataset.dateStep))); render(); }
+    if (b.hasAttribute('data-today')) { selectDate(C.localDate()); render(); }
+    if (b.hasAttribute('data-select-date')) { selectDate(b.dataset.selectDate); render(); }
+    if (b.hasAttribute('data-calendar-date') && C.validDate(b.dataset.calendarDate)) {
+      selectDate(b.dataset.calendarDate); render();
+      document.querySelector(`[data-calendar-date="${selected}"]`)?.focus({preventScroll:true});
+    }
+    if (b.hasAttribute('data-month-step')) {
+      const next=C.shiftMonth(calendarMonth,Number(b.dataset.monthStep));
+      if (next >= state.start.slice(0,7) && next <= C.addDays(state.start,364).slice(0,7)) {
+        calendarMonth=next; render();
+        document.querySelector(`[data-month-step="${b.dataset.monthStep}"]:not(:disabled)`)?.focus({preventScroll:true});
+      }
+    }
+    if (b.hasAttribute('data-open-plan')) $('dailyPlan')?.scrollIntoView({behavior:'smooth',block:'start'});
+    if (b.hasAttribute('data-export-original') && originalRaw !== null) download(originalRaw,'original');
+    if (b.hasAttribute('data-export-session')) download(JSON.stringify(state,null,2),'session');
+    if (b.hasAttribute('data-reload')) window.location.reload();
+    if (b.hasAttribute('data-import')) $('importFile').click();
+    if (b.hasAttribute('data-migrate') && mode === 'pending' && window.confirm(t('migrationConfirm'))) {
+      try { if (localStorage.getItem(C.LEGACY_KEY) !== originalRaw) throw new Error('Previous workspace changed'); writeNew(state); mode='ready'; storageOK=true; selectDate(C.localDate()); render(); }
+      catch (_) { toast(t('migrationFailed')); render(); }
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'selectedDate' && C.validDate(el.value)) { selectDate(el.value); render(); }
+    const day=C.dayNumber(selected,state.start);
+    if (mode === 'ready' && el.dataset.task && C.validTask(el.dataset.task) && el.dataset.task.startsWith('day-'+day+'-')) { const d=C.ensureDay(state,selected); if (el.checked) d.tasks[el.dataset.task] = true; else delete d.tasks[el.dataset.task]; save(); rerenderKeepingFocus(el.dataset.task); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'note' && mode === 'ready') { C.ensureDay(state,selected).note = e.target.value.slice(0,10000); const ok=save(); $('noteCount').textContent = `${e.target.value.length}/10000`; $('noteStatus').textContent = t(ok ? 'saved' : 'savingError'); if (mode === 'conflict') render(); }
+  });
+  window.addEventListener('hashchange', () => { page=getPage(); render(); window.scrollTo(0,0); });
+  $('skipLink').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
+  $('languageButton').addEventListener('click', () => { state.language = state.language === 'my' ? 'en' : 'my'; if (mode === 'ready') save(); render(); });
+  $('settingsButton').addEventListener('click', () => { $('startDate').value=state.start; $('startDate').disabled=mode !== 'ready'; $('settingsStatus').textContent=''; $('settingsDialog').showModal(); });
+  $('closeDialog').addEventListener('click', () => $('settingsDialog').close());
+  $('startDate').addEventListener('change', e => {
+    const v=e.target.value;
+    if (mode !== 'ready' || !C.validStart(v) || v === state.start || !window.confirm(t('changeStart'))) { e.target.value=state.start; return; }
+    state.start=v; selectDate(selected); save(); render();
+  });
+  $('exportButton').addEventListener('click', () => {
+    if ((mode === 'pending' || mode === 'recovery') && originalRaw !== null) download(originalRaw,'original');
+    else download(JSON.stringify(state,null,2),'backup');
+    $('settingsStatus').textContent=t('exported');
+  });
+  $('importButton').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async e => {
+    const file=e.target.files[0]; e.target.value=''; if (!file) return;
+    if (mode === 'pending' || mode === 'conflict') { report(t('conflict')); return; }
+    let incoming, next;
+    try { if (file.size > 2*1024*1024) throw new Error(); incoming=C.parseBackup(JSON.parse(await file.text())); }
+    catch (_) { report(t('invalid')); return; }
+    try { next=mode === 'recovery' || (lastRaw === null && !Object.keys(state.days).length) ? incoming : C.merge(state,incoming); }
+    catch (_) { report(t('conflict')); return; }
+    if (!window.confirm(t('mergeConfirm')+'\n\n'+summary(incoming))) return;
+    try {
+      if (mode === 'recovery' && originalKey === C.KEY && originalRaw !== null) {
+        let archiveKey='edwrld365_recovery_'+Date.now();
+        while (localStorage.getItem(archiveKey) !== null) archiveKey += '_';
+        localStorage.setItem(archiveKey,originalRaw);
+        if (localStorage.getItem(archiveKey) !== originalRaw) throw new Error('Recovery copy failed');
+      }
+      writeNew(next);
+    } catch (_) { report(t('importFailed')); render(); return; }
+    state=next; mode='ready'; storageOK=true; selectDate(C.localDate()); $('startDate').value=state.start; $('settingsStatus').className='status'; $('settingsStatus').textContent=t('imported'); render(); toast(t('imported'));
+  });
+  render();
+})();
+
+</script>
+</body>
+</html>
