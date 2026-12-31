@@ -287,6 +287,42 @@ dialog h3 { margin: 0; font-size: 17px; }
   *, *:before, *:after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
+.mentor-banner, .mentor-select { margin-bottom: 16px; }
+.mentor-banner { background: linear-gradient(120deg, #173c5b, var(--surface)); }
+.mentor-banner .day-pill { display: inline-flex; align-items: center; gap: 7px; }
+.mentor-banner .icon { width: 15px; height: 15px; }
+.mentor-banner .subtext { margin: 8px 0 0; }
+.mentor-tracks, .mentor-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mentor-tracks { margin: 12px 0 16px; }
+.mentor-track, .mentor-chip { color: var(--text); background: var(--surface-inset); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; text-align: left; }
+.mentor-track { display: inline-flex; align-items: center; gap: 7px; }
+.mentor-track .icon { width: 17px; height: 17px; }
+.mentor-track.selected { color: var(--cyan); border-color: var(--cyan); background: #143a52; }
+.mentor-lesson { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); }
+.mentor-lesson select { font: inherit; color: var(--text); background: var(--surface-inset); border: 1px solid var(--border); border-radius: 9px; padding: 8px; min-width: 0; max-width: 100%; }
+.mentor-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+.mentor-messages { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding: 12px 3px; }
+.mentor-message { border: 1px solid var(--border-soft); background: var(--surface-inset); border-radius: 13px; padding: 10px 13px; max-width: 96%; overflow-wrap: anywhere; }
+.mentor-message.user { align-self: flex-end; background: #194463; }
+.mentor-message strong { color: var(--cyan); font-size: 12px; }
+.mentor-message p { margin: 4px 0 0; white-space: pre-wrap; }
+.mentor-suggestions h3 { margin: 10px 0 8px; font-size: 14px; color: var(--muted); }
+.mentor-chip { border-radius: 18px; font-size: 13px; padding: 7px 11px; }
+.mentor-chip:hover, .mentor-track:hover { border-color: var(--cyan); }
+#mentorForm { display: flex; align-items: end; gap: 9px; margin-top: 15px; }
+#mentorInput { min-height: 65px; flex: 1; min-width: 0; }
+.mentor-tips { color: var(--muted); padding-left: 20px; margin-bottom: 0; }
+.mentor-tips li { margin: 10px 0; }
+@media (max-width: 800px) {
+  .mentor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .mentor-track, .mentor-chip { padding: 8px 10px; }
+  .mentor-lesson { align-items: stretch; flex-direction: column; }
+  #mentorForm { align-items: stretch; flex-direction: column; }
+  #mentorForm .button { align-self: flex-end; }
+}
+
 </style>
 </head>
 <body>
@@ -514,9 +550,184 @@ dialog h3 { margin: 0; font-size: 17px; }
 
 </script>
 <script>
+(function (root) {
+  'use strict';
+  // Curated, bilingual guidance. No network requests or model services are used.
+  const profiles = {
+    ai: {
+      tips:[['Compare AI output with a reliable example.','AI အဖြေကို ယုံကြည်ရသော နမူနာနှင့် တိုက်စစ်ပါ။'],['Write your goal before asking a question.','မေးခွန်းမေးမီ ရည်ရွယ်ချက်ကို ရေးပါ။'],['Keep a note of one mistake and what you learned.','အမှားတစ်ခုနှင့် သင်ယူခဲ့သည်ကို မှတ်ပါ။']],
+      check:['What examples support your explanation, and what might the system get wrong?','သင့်ရှင်းပြချက်ကို ဘယ်ဥပမာတွေက ထောက်ပံ့သလဲ။ စနစ်က ဘာမှားနိုင်သလဲ။'],
+      prompts:[['What is AI?','AI ဆိုတာဘာလဲ။'],['How can I find a hint?','အကြံပြုချက်တစ်ခု ရနိုင်မလား။'],['Give me a practice task.','လေ့ကျင့်ခန်းတစ်ခု ပေးပါ။']],
+      lessons:[
+        ['AI systems use patterns to make predictions or generate responses. A fixed rule follows instructions written in advance.','AI စနစ်များသည် ပုံစံများကို အသုံးပြုပြီး ခန့်မှန်းခြင်း သို့မဟုတ် တုံ့ပြန်ခြင်း လုပ်သည်။ သတ်မှတ်စည်းမျဉ်းက ကြိုရေးထားသော ညွှန်ကြားချက်ကို လိုက်နာသည်။'],
+        ['Training examples show a model patterns in data. Examples and labels can affect what it learns.','လေ့ကျင့်ရေးနမူနာများက မော်ဒယ်ကို ဒေတာပုံစံများ ပြသပေးသည်။ နမူနာနှင့် label များက သင်ယူပုံကို သက်ရောက်စေသည်။'],
+        ['A useful prompt states the goal, context and desired format. Compare the results when you change one part.','ကောင်းသော prompt တွင် ရည်ရွယ်ချက်၊ နောက်ခံနှင့် လိုချင်သောပုံစံ ပါဝင်သည်။ အစိတ်အပိုင်းတစ်ခု ပြောင်းပြီး ရလဒ်ကို နှိုင်းယှဉ်ပါ။'],
+        ['An AI answer can sound confident and still be wrong. Check important claims against reliable sources.','AI အဖြေသည် ယုံကြည်စိတ်ချရသလို ထင်ရသော်လည်း မှားနိုင်သည်။ အရေးကြီးသော အဆိုများကို ယုံကြည်ရသော ရင်းမြစ်နှင့် တိုက်စစ်ပါ။'],
+        ['Classification assigns an item to a category using labels. Clear categories make results easier to review.','Classification သည် label များဖြင့် အရာတစ်ခုကို အမျိုးအစားသတ်မှတ်ခြင်း ဖြစ်သည်။ အမျိုးအစားရှင်းလင်းလျှင် ရလဒ်စစ်ရန် လွယ်သည်။'],
+        ['AI can suggest ideas. You choose, check and revise them for your audience.','AI က စိတ်ကူးများ အကြံပြုနိုင်သည်။ ပရိသတ်အတွက် သင်ကိုယ်တိုင် ရွေးချယ်၊ စစ်ဆေး၊ ပြင်ဆင်ပါ။'],
+        ['Review AI examples, patterns and limitations together. Explain each in your own words.','AI ဥပမာ၊ ပုံစံနှင့် ကန့်သတ်ချက်များကို အတူပြန်ကြည့်ပြီး ကိုယ်ပိုင်စကားဖြင့် ရှင်းပြပါ။']]
+    },
+    english: {
+      tips:[['Read a sentence aloud, then write your own version.','ဝါကျတစ်ကြောင်း အသံထွက်ဖတ်ပြီး ကိုယ်ပိုင်ဝါကျ ရေးပါ။'],['Practice a few words regularly in context.','စကားလုံးအနည်းငယ်ကို ဝါကျအတွင်း ပုံမှန်လေ့ကျင့်ပါ။'],['Review one mistake and rewrite the sentence.','အမှားတစ်ခုကို ပြန်ကြည့်ပြီး ဝါကျပြန်ရေးပါ။']],
+      check:['Who or what is the subject, and which word is the verb?','ဝါကျ၏ subject က ဘာလဲ။ verb က ဘယ်စကားလုံးလဲ။'],
+      prompts:[['How do I build a simple sentence?','ရိုးရှင်းသော ဝါကျကို ဘယ်လိုရေးမလဲ။'],['Can I have a hint?','အကြံပြုချက်တစ်ခု ရနိုင်မလား။'],['Give me a practice task.','လေ့ကျင့်ခန်းတစ်ခု ပေးပါ။']],
+      lessons:[
+        ['A simple present sentence often has a subject and a verb. For example, “I read” names the subject and action.','ရိုးရှင်းသော ပစ္စုပ္ပန်ဝါကျတွင် subject နှင့် verb ပါတတ်သည်။ “I read” တွင် I က subject၊ read က လုပ်ဆောင်ချက် ဖြစ်သည်။'],
+        ['Use time words such as “every morning” to describe a routine in the simple present.','“every morning” ကဲ့သို့ အချိန်ပြစကားလုံးဖြင့် နေ့စဉ်လုပ်ရိုးလုပ်စဉ်ကို simple present ဖြင့် ဖော်ပြပါ။'],
+        ['What asks about a thing, where about a place and when about a time.','What က အရာ၊ where က နေရာ၊ when က အချိန်ကို မေးသည်။'],
+        ['Adjectives describe nouns. In “a small book,” small describes the book.','Adjective က noun ကို ဖော်ပြသည်။ “a small book” တွင် small က book ကို ဖော်ပြသည်။'],
+        ['Past tense describes a finished event. Many verbs add -ed, while some change form.','Past tense သည် ပြီးဆုံးခဲ့သော ဖြစ်ရပ်ကို ဖော်ပြသည်။ ကြိယာအများစုတွင် -ed ထည့်ပြီး အချို့တွင် ပုံစံပြောင်းသည်။'],
+        ['Listen once for the main idea, then listen again for a few specific words.','ပထမတစ်ကြိမ် အဓိကအကြောင်းကို နားထောင်ပြီး နောက်တစ်ကြိမ် စကားလုံးအချို့ကို နားထောင်ပါ။'],
+        ['Combine an introduction with a routine. Check that each sentence has a clear subject and verb.','မိတ်ဆက်စကားနှင့် နေ့စဉ်လုပ်ရိုးလုပ်စဉ်ကို ပေါင်းစပ်ပါ။ ဝါကျတိုင်းတွင် subject နှင့် verb ရှင်းလင်းကြောင်း စစ်ပါ။']]
+    },
+    python: {
+      tips:[['Run a small example after each change.','ပြောင်းလဲမှုတစ်ခုစီနောက်တွင် နမူနာငယ်ကို run လုပ်ပါ။'],['Predict the output before running code.','Code ကို run မလုပ်မီ output ကို ခန့်မှန်းပါ။'],['Read the error message and check one line at a time.','Error စာသားကို ဖတ်ပြီး တစ်ကြောင်းချင်း စစ်ပါ။']],
+      check:['What value enters the program, and what output do you expect?','Program ထဲသို့ ဘယ်တန်ဖိုးဝင်ပြီး ဘယ် output ထွက်မယ်လို့ ခန့်မှန်းသလဲ။'],
+      prompts:[['What does print() do?','print() က ဘာလုပ်သလဲ။'],['Can I have a hint?','အကြံပြုချက်တစ်ခု ရနိုင်မလား။'],['Give me a practice task.','လေ့ကျင့်ခန်းတစ်ခု ပေးပါ။']],
+      lessons:[
+        ['print() displays a value. Text inside quotes is a string, such as print("Hello").','print() က တန်ဖိုးကို ဖော်ပြသည်။ Quote အတွင်းရှိ စာသားသည် string ဖြစ်သည်။ ဥပမာ print("Hello")။'],
+        ['A variable is a name associated with a value. Assign a value with =, then use the name later.','Variable သည် တန်ဖိုးတစ်ခုကို ချိတ်ထားသော အမည်ဖြစ်သည်။ = ဖြင့် တန်ဖိုးသတ်မှတ်ပြီး နောက်တွင် အမည်ကို သုံးပါ။'],
+        ['Python uses + for addition and * for multiplication. Parentheses can make the order clear.','Python တွင် ပေါင်းရန် +၊ မြှောက်ရန် * သုံးသည်။ အစီအစဉ်ရှင်းလင်းရန် ကွင်းသုံးနိုင်သည်။'],
+        ['Strings hold text. The + operator can join two strings into one.','String သည် စာသားကို သိမ်းသည်။ + ဖြင့် string နှစ်ခုကို ဆက်နိုင်သည်။'],
+        ['input() reads text entered by the user and returns a string. Store it in a variable to use it later.','input() သည် အသုံးပြုသူရေးသော စာသားကို လက်ခံပြီး string ပြန်ပေးသည်။ နောက်သုံးရန် variable တွင် သိမ်းပါ။'],
+        ['An if condition chooses a block when it is true. else handles the other case. Indentation groups the lines.','if condition မှန်လျှင် သက်ဆိုင်ရာ block ကို ရွေးသည်။ else က အခြားအခြေအနေကို ကိုင်တွယ်သည်။ Indentation ဖြင့် စာကြောင်းများကို အုပ်စုဖွဲ့သည်။'],
+        ['Combine input, variables and if/else. Trace one example input through each step.','input၊ variable နှင့် if/else ကို ပေါင်းစပ်ပါ။ နမူနာ input တစ်ခုကို အဆင့်တိုင်းတွင် လိုက်ကြည့်ပါ။']]
+    },
+    capcut: {
+      tips:[['Use a short clip and preview after each edit.','Clip တိုတစ်ခုသုံးပြီး ပြင်ဆင်မှုတိုင်းနောက်တွင် preview ကြည့်ပါ။'],['Keep a copy of your original clip.','မူရင်း clip မိတ္တူတစ်ခု သိမ်းထားပါ။'],['Check text and audio on a small screen.','မျက်နှာပြင်ငယ်တွင် စာသားနှင့် အသံကို စစ်ပါ။']],
+      check:['What should the viewer see or hear at this point in the timeline?','Timeline ၏ ဤနေရာတွင် ကြည့်ရှုသူက ဘာမြင်၊ ဘာကြားသင့်သလဲ။'],
+      prompts:[['How does the timeline work?','Timeline က ဘယ်လိုအလုပ်လုပ်သလဲ။'],['Can I have a hint?','အကြံပြုချက်တစ်ခု ရနိုင်မလား။'],['Give me a practice task.','လေ့ကျင့်ခန်းတစ်ခု ပေးပါ။']],
+      lessons:[
+        ['The preview shows the current frame. The timeline arranges clips and other elements in time.','Preview က လက်ရှိ frame ကို ပြသည်။ Timeline က clip နှင့် အခြားအစိတ်အပိုင်းများကို အချိန်အလိုက် စီသည်။'],
+        ['Trimming changes where a clip starts or ends. Preview the cut to check that the action still makes sense.','Trim သည် clip ၏ အစ သို့မဟုတ် အဆုံးကို ပြောင်းသည်။ လှုပ်ရှားမှု ဆက်စပ်မှုရှိမရှိ preview ကြည့်ပါ။'],
+        ['Clip order changes the story. Put shots in sequence and review the transition between them.','Clip အစီအစဉ်က ဇာတ်ကြောင်းကို ပြောင်းစေသည်။ ရိုက်ချက်များစီပြီး ကြားဆက်ကို ပြန်ကြည့်ပါ။'],
+        ['A title needs readable size, contrast and timing. Leave enough time for a viewer to read it.','ခေါင်းစဉ်တွင် ဖတ်ရလွယ်သော အရွယ်၊ အရောင်ကွာခြားမှုနှင့် အချိန်လိုသည်။ ဖတ်ရန် အချိန်လုံလောက်စွာ ထားပါ။'],
+        ['Balance voice and background audio so speech remains clear. Listen through the whole clip.','စကားသံ ရှင်းလင်းစေရန် နောက်ခံအသံနှင့် ညှိပါ။ Clip တစ်ခုလုံးကို နားထောင်ပါ။'],
+        ['A transition connects two shots. A simple cut often works well when the story already flows.','Transition သည် ရိုက်ချက်နှစ်ခုကို ဆက်ပေးသည်။ ဇာတ်ကြောင်းချောမွေ့လျှင် ရိုးရှင်းသော cut က အသုံးဝင်သည်။'],
+        ['Review the sequence, titles and audio together in a short edit. Revise one detail after previewing.','တည်းဖြတ်မှုတိုတွင် အစီအစဉ်၊ ခေါင်းစဉ်နှင့် အသံကို အတူစစ်ပြီး preview နောက် အချက်တစ်ခု ပြင်ပါ။']]
+    },
+    content: {
+      tips:[['Choose one audience and one useful message.','ပရိသတ်တစ်စုနှင့် အသုံးဝင်သော အဓိကအချက်တစ်ခု ရွေးပါ။'],['Draft a short outline before recording.','အသံသွင်းမီ အကြမ်းအစီအစဉ်တို ရေးပါ။'],['Review your draft for clarity and accuracy.','မူကြမ်း၏ ရှင်းလင်းမှုနှင့် မှန်ကန်မှုကို စစ်ပါ။']],
+      check:['Who is this for, and what should they understand afterward?','မည်သူ့အတွက် ရေးထားသလဲ။ ပြီးနောက် သူတို့ ဘာနားလည်သင့်သလဲ။'],
+      prompts:[['How do I choose a topic?','ခေါင်းစဉ်ကို ဘယ်လိုရွေးမလဲ။'],['Can I have a hint?','အကြံပြုချက်တစ်ခု ရနိုင်မလား။'],['Give me a practice task.','လေ့ကျင့်ခန်းတစ်ခု ပေးပါ။']],
+      lessons:[
+        ['A useful topic connects an audience with a question or need. Start with a specific beginner question.','အသုံးဝင်သော ခေါင်းစဉ်က ပရိသတ်၏ မေးခွန်း သို့မဟုတ် လိုအပ်ချက်နှင့် ဆက်စပ်သည်။ အစပြုသူ၏ မေးခွန်းတစ်ခုမှ စပါ။'],
+        ['An audience question gives your content a clear purpose. Write a short answer before expanding it.','ပရိသတ်မေးခွန်းက content ၏ ရည်ရွယ်ချက်ကို ရှင်းစေသည်။ ချဲ့မရေးမီ အဖြေတိုရေးပါ။'],
+        ['A simple story outline has an opening, a middle and an ending. Give each part one job.','ဇာတ်ကြောင်းအကြမ်းတွင် အစ၊ အလယ်၊ အဆုံး ပါသည်။ အပိုင်းတစ်ခုစီကို တာဝန်တစ်ခု သတ်မှတ်ပါ။'],
+        ['An opening hook tells viewers why the topic matters. Keep it accurate and relevant to the message.','အစစာကြောင်းက ခေါင်းစဉ်အရေးကြီးပုံကို ပြသည်။ အဓိကအချက်နှင့် ကိုက်ညီပြီး မှန်ကန်ပါစေ။'],
+        ['A storyboard pairs planned visuals with narration. Sketch the sequence before filming.','Storyboard သည် ပုံရိပ်အစီအစဉ်နှင့် ပြောစကားကို တွဲစီစဉ်သည်။ မရိုက်မီ အစီအစဉ်ကို ပုံကြမ်းဆွဲပါ။'],
+        ['A draft turns an outline into a first version. Read it aloud to find unclear or long sections.','မူကြမ်းသည် အကြမ်းအစီအစဉ်ကို ပထမမူအဖြစ် ပြောင်းသည်။ မရှင်းလင်းသော သို့မဟုတ် ရှည်သောအပိုင်းကို သိရန် အသံထွက်ဖတ်ပါ။'],
+        ['Feedback helps you revise a draft. Choose one specific change and compare the two versions.','တုံ့ပြန်ချက်က မူကြမ်းပြင်ဆင်ရန် ကူညီသည်။ ပြောင်းလဲမှုတစ်ခု ရွေးပြီး မူနှစ်ခုကို နှိုင်းယှဉ်ပါ။']]
+    }
+  };
+  // Questions follow the same seven lessons as the dashboard.
+  const checks = {
+    ai:[
+      ['How would a fixed rule differ from a pattern-based prediction?','သတ်မှတ်စည်းမျဉ်းနှင့် ပုံစံအခြေပြု ခန့်မှန်းချက် ဘယ်လိုကွာမလဲ။'],
+      ['What patterns do the training examples share?','လေ့ကျင့်ရေးနမူနာများတွင် ဘယ်လိုပုံစံတူများ ရှိသလဲ။'],
+      ['What goal, context and format would you include in your prompt?','Prompt တွင် ဘယ်ရည်ရွယ်ချက်၊ နောက်ခံနှင့် ပုံစံကို ထည့်မလဲ။'],
+      ['Which claim would you check first, and where could you check it?','ဘယ်အဆိုကို အရင်စစ်မလဲ။ ဘယ်နေရာတွင် စစ်နိုင်သလဲ။'],
+      ['What categories would you use, and how would you label one example?','ဘယ်အမျိုးအစားတွေ သုံးပြီး နမူနာတစ်ခုကို ဘယ်လို label တပ်မလဲ။'],
+      ['Which suggested idea fits your audience, and why?','အကြံပြုစိတ်ကူး ဘယ်တစ်ခုက ပရိသတ်နှင့် ကိုက်ညီပြီး ဘာကြောင့်လဲ။'],
+      ['Can you name one strength and one limitation of AI?','AI ၏ အားသာချက်တစ်ခုနှင့် ကန့်သတ်ချက်တစ်ခု ပြောနိုင်သလား။']],
+    english:[
+      ['Who or what is the subject, and which word is the verb?','ဝါကျ၏ subject က ဘာလဲ။ verb က ဘယ်စကားလုံးလဲ။'],
+      ['Which time phrase describes your routine?','သင့်နေ့စဉ်လုပ်ရိုးလုပ်စဉ်ကို ဘယ်အချိန်ပြစကားစုဖြင့် ဖော်ပြမလဲ။'],
+      ['Are you asking about a thing, a place or a time?','အရာ၊ နေရာ၊ အချိန် ဘယ်ဟာကို မေးနေတာလဲ။'],
+      ['Which noun does your adjective describe?','Adjective က ဘယ် noun ကို ဖော်ပြသလဲ။'],
+      ['Did the event finish in the past, and what verb form fits?','ဖြစ်ရပ်က အတိတ်တွင် ပြီးဆုံးခဲ့သလား။ ဘယ် verb ပုံစံ သင့်တော်မလဲ။'],
+      ['What was the main idea, and which words supported it?','အဓိကအကြောင်းက ဘာလဲ။ ဘယ်စကားလုံးတွေက ထောက်ပံ့သလဲ။'],
+      ['Does each sentence have a clear subject and verb?','ဝါကျတိုင်းတွင် subject နှင့် verb ရှင်းလင်းသလား။']],
+    python:[
+      ['What value will print() display?','print() က ဘယ်တန်ဖိုးကို ပြမလဲ။'],
+      ['What value is assigned to the variable before it is used?','Variable ကို မသုံးမီ ဘယ်တန်ဖိုး သတ်မှတ်ထားသလဲ။'],
+      ['Which operation will run first?','ဘယ်တွက်ချက်မှုက အရင်လုပ်မလဲ။'],
+      ['What will the two strings look like after joining?','String နှစ်ခုကို ဆက်ပြီးနောက် ဘယ်လိုဖြစ်မလဲ။'],
+      ['What type of value does input() return?','input() က ဘယ်အမျိုးအစားတန်ဖိုး ပြန်ပေးသလဲ။'],
+      ['Is the condition true or false for your example?','သင့်နမူနာတွင် condition က true လား false လား။'],
+      ['Can you trace one input through each branch?','Input တစ်ခုကို branch တစ်ခုချင်း လိုက်ကြည့်နိုင်သလား။']],
+    capcut:[
+      ['Which frame appears in the preview at the playhead?','Playhead ရှိရာတွင် preview က ဘယ် frame ကို ပြသသလဲ။'],
+      ['Which part of the clip will remain after trimming?','Trim လုပ်ပြီးနောက် clip ၏ ဘယ်အပိုင်း ကျန်မလဲ။'],
+      ['Does the next shot follow naturally from the previous one?','နောက်ရိုက်ချက်က ယခင်ရိုက်ချက်နှင့် သဘာဝကျစွာ ဆက်သလား။'],
+      ['Can a viewer read your title before it disappears?','ခေါင်းစဉ် မပျောက်မီ ကြည့်ရှုသူ ဖတ်နိုင်သလား။'],
+      ['Can you hear the voice clearly over the background?','နောက်ခံအသံကြားတွင် စကားသံ ရှင်းလင်းသလား။'],
+      ['Would a simple cut communicate the change clearly?','ရိုးရှင်းသော cut က အပြောင်းအလဲကို ရှင်းလင်းစွာ ပြနိုင်သလား။'],
+      ['What one detail would you revise after previewing?','Preview ကြည့်ပြီးနောက် ဘယ်အချက်တစ်ခုကို ပြင်မလဲ။']],
+    content:[
+      ['Who is your audience and what question do they have?','ပရိသတ်က ဘယ်သူတွေလဲ။ သူတို့တွင် ဘယ်မေးခွန်းရှိသလဲ။'],
+      ['What useful answer can you give in one sentence?','အသုံးဝင်သော အဖြေကို ဝါကျတစ်ကြောင်းဖြင့် ဘယ်လိုပေးမလဲ။'],
+      ['What happens in the opening, middle and ending?','အစ၊ အလယ်၊ အဆုံးတွင် ဘာဖြစ်မလဲ။'],
+      ['Does the opening accurately promise what follows?','အစစာကြောင်းက နောက်အကြောင်းအရာကို မှန်ကန်စွာ ဖော်ပြသလား။'],
+      ['Which visual supports each line of narration?','ပြောစကားတစ်ကြောင်းစီကို ဘယ်ပုံရိပ်က ထောက်ပံ့သလဲ။'],
+      ['Which part of your draft sounds unclear when read aloud?','အသံထွက်ဖတ်သောအခါ မူကြမ်း၏ ဘယ်အပိုင်းက မရှင်းလင်းသလဲ။'],
+      ['What specific feedback will you use in your revision?','ပြင်ဆင်ရာတွင် ဘယ်တုံ့ပြန်ချက်ကို အသုံးပြုမလဲ။']]
+  };
+  const actions = ['explain','hint','practice'];
+  const labels = {
+    explain:['Explain this lesson','ဤသင်ခန်းစာကို ရှင်းပြပါ'],hint:['Give me a hint','အကြံပြုချက် ပေးပါ'],
+    practice:['Give me a practice task','လေ့ကျင့်ခန်း ပေးပါ'],review:['Help me review my attempt','ကျွန်ုပ်၏အဖြေကို ပြန်သုံးသပ်ရန် ကူညီပါ'],
+    reveal:['Show the explanation','ရှင်းလင်းချက်ကို ပြပါ']
+  };
+  const terms = {
+    ai:[['fixed rule','what is ai','ai ဆိုတာ','စည်းမျဉ်း'],['training','training examples','လေ့ကျင့်ရေး'],['prompt','prompting'],['check answers','mistake','verify','အမှား','အဖြေများ စစ်ဆေး'],['classification','category','label','အမျိုးအစား'],['creative assistance','ideas','ဖန်တီးမှု'],['review ai','weekly review','ပြန်လည်သုံးသပ်']],
+    english:[['introduce','introduction','simple sentence','မိတ်ဆက်'],['routine','every morning','နေ့စဉ် အလေ့အကျင့်'],['question','what where when','မေးခွန်း'],['adjective','describe','describing','နာမဝိသေသန'],['past tense','yesterday','အတိတ်ကာလ'],['listen','listening','နားထောင်'],['weekly review','ပြန်လည်သုံးသပ်']],
+    python:[['print()','print(','print function'],['variable','assignment','ကိန်းရှင်'],['arithmetic','addition','multiply','numbers','တွက်ချက်'],['string','concatenate','စာသားဆက်'],['input()','input('],['if/else','condition','indentation','အခြေအနေ'],['greeting program','ပြန်လည်သုံးသပ်']],
+    capcut:[['timeline','preview','editor'],['trim','cut clip','ဖြတ်တောက်'],['arrange','clip order','sequence','အစီအစဉ်'],['title','add text','ခေါင်းစဉ်'],['audio','sound','volume','အသံ'],['transition','cut','အကူးအပြောင်း'],['weekly review','ပြန်လည်သုံးသပ်']],
+    content:[['topic','choose a topic','ခေါင်းစဉ် ရွေး'],['audience question','answer','ပရိသတ် မေးခွန်း'],['outline','story structure','ဇာတ်ကြောင်း'],['hook','opening line','အစစာကြောင်း'],['storyboard','visuals'],['draft','script','မူကြမ်း'],['feedback','revise','ပြန်လည်သုံးသပ်']]
+  };
+  function topicDay(track,text,fallback) {
+    const s=text.toLowerCase(), groups=terms[track] || [];
+    let best=0, length=0;
+    for (let i=0;i<groups.length;i++) for (const term of groups[i]) {
+      const match=/^[a-z ]+$/.test(term) ? new RegExp('\\b'+term+'\\b').test(s) : s.includes(term);
+      if (match && term.length > length) { best=i+1; length=term.length; }
+    }
+    return best || fallback;
+  }
+  function detectTrack(text) {
+    const s=text.toLowerCase();
+    if (/\bpython\b|ပိုင်သွန်/.test(s)) return 'python';
+    if (/\bcapcut\b|ကပ်ကတ်/.test(s)) return 'capcut';
+    if (/\bcontent creation\b|ကွန်တန့်/.test(s)) return 'content';
+    if (/\benglish\b|အင်္ဂလိပ်/.test(s)) return 'english';
+    if (/\bai\b|ဉာဏ်ရည်တု/.test(s)) return 'ai';
+    return null;
+  }
+  function detectIntent(text,stage) {
+    const s=text.toLowerCase();
+    if (/\b(show answer|show explanation|i.?m stuck|give me the answer)\b|အဖြေပြ|မဖြေနိုင်|ရှင်းလင်းချက်ကို ပြ/.test(s)) return 'reveal';
+    if (/\b(hint|clue|nudge)\b|အကြံပြု|အရိပ်အမြွက်/.test(s)) return 'hint';
+    if (/\b(practice|exercise|quiz|test me)\b|လေ့ကျင့်ခန်း|မေးခွန်းထုတ်/.test(s)) return 'practice';
+    if (/\b(review|check my|feedback)\b|ပြန်သုံးသပ်|အဖြေစစ်/.test(s)) return 'review';
+    if (/\b(explain|what is|what are|how does|how do|define)\b|ရှင်းပြ|ဆိုတာ\s*ဘာလဲ|ဘယ်လို/.test(s)) return 'explain';
+    return stage === 'attempt' ? 'attempt' : 'unknown';
+  }
+  function respond(track,day,intent,lesson) {
+    const p=profiles[track] || profiles.ai;
+    const check=checks[track]?.[day-1] || p.check;
+    const explanation=p.lessons[day-1] || [
+      'This day has no published lesson yet. Start with a basic example in the selected track.',
+      'ဤနေ့အတွက် သင်ခန်းစာ မထည့်ရသေးပါ။ ရွေးထားသော ဘာသာရပ်၏ အခြေခံနမူနာမှ စပါ။'];
+    const ask=['What do you think the main idea is? Try explaining it in your own words.','အဓိကအချက်က ဘာလို့ထင်သလဲ။ ကိုယ်ပိုင်စကားဖြင့် ရှင်းပြကြည့်ပါ။'];
+    if (intent === 'explain' || intent === 'reveal') return {parts:[explanation,ask],stage:'attempt'};
+    if (intent === 'hint') return {parts:[check,ask],stage:'attempt'};
+    if (intent === 'practice') return {parts:[lesson?.exercise || p.prompts[2],check,ask],stage:'attempt'};
+    if (intent === 'review') return {parts:[['Share your attempt or describe your result first.','သင့်ကြိုးစားထားသော အဖြေ သို့မဟုတ် ရလဒ်ကို အရင်ရေးပါ။'],check],stage:'attempt'};
+    if (intent === 'attempt') return {parts:[['Use this question to review your attempt. I cannot automatically grade it.','ဤမေးခွန်းဖြင့် သင့်အဖြေကို ပြန်သုံးသပ်ပါ။ အလိုအလျောက် အမှတ်မပေးနိုင်ပါ။'],check],stage:'attempt'};
+    return {parts:[['Choose a suggested question or ask for an explanation, hint or practice task for this lesson.','အကြံပြုမေးခွန်းကို ရွေးပါ သို့မဟုတ် ဤသင်ခန်းစာအတွက် ရှင်းလင်းချက်၊ အကြံပြုချက်၊ လေ့ကျင့်ခန်း တောင်းပါ။']],stage:'idle'};
+  }
+  const api={profiles,actions,labels,detectIntent,detectTrack,topicDay,respond};
+  if (typeof module !== 'undefined' && module.exports) module.exports=api;
+  else root.EDMentor=api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 (function () {
   'use strict';
   const C = window.EDCore;
+  const M = window.EDMentor;
   const $ = id => document.getElementById(id);
   const strings = {
     workspace:['Learning workspace','သင်ယူမှု လုပ်ငန်းခွင်'],workspaceLabel:['Workspace','လုပ်ငန်းခွင်'],
@@ -556,7 +767,14 @@ dialog h3 { margin: 0; font-size: 17px; }
     calendar:['Calendar','ပြက္ခဒိန်'],calendarHelp:['Select a date to review its plan and journal.','အစီအစဉ်နှင့် မှတ်စုကို ကြည့်ရန် ရက်စွဲရွေးပါ။'],
     previousMonth:['Previous month','ယခင်လ'],nextMonth:['Next month','နောက်လ'],calendarView:['Open calendar','ပြက္ခဒိန်ဖွင့်ရန်'],
     calendarDone:['Complete','ပြီးဆုံး'],calendarPartial:['In progress','လုပ်ဆောင်ဆဲ'],calendarNote:['Journal note','မှတ်စု'],
-    daysCompleted:['Days completed','ပြီးဆုံးသောရက်များ'],selectedDay:['Selected day','ရွေးထားသောနေ့'],viewPlan:['View daily plan','နေ့စဉ်အစီအစဉ် ကြည့်ရန်']
+    daysCompleted:['Days completed','ပြီးဆုံးသောရက်များ'],selectedDay:['Selected day','ရွေးထားသောနေ့'],viewPlan:['View daily plan','နေ့စဉ်အစီအစဉ် ကြည့်ရန်'],
+    mentor:['AI Mentor','AI Mentor'],mentorIntro:['Guided study for your five learning tracks.','သင်ယူမှုလမ်းကြောင်း ငါးခုအတွက် လမ်းညွှန်အကူအညီ။'],
+    mentorMode:['Free · Offline guidance','အခမဲ့ · အော့ဖ်လိုင်း လမ်းညွှန်'],mentorDisclaimer:['This mentor uses prepared lessons and rules. It cannot generate or grade arbitrary answers.','ဤ Mentor သည် ကြိုတင်ရေးထားသော သင်ခန်းစာနှင့် စည်းမျဉ်းများကို သုံးသည်။ မည်သည့်အဖြေကိုမဆို အလိုအလျောက် ဖန်တီးခြင်း၊ အမှတ်ပေးခြင်း မလုပ်နိုင်ပါ။'],
+    mentorTrack:['Learning track','သင်ယူမှုလမ်းကြောင်း'],mentorLesson:['Lesson','သင်ခန်းစာ'],mentorChat:['Mentor conversation','Mentor ဆွေးနွေးမှု'],
+    mentorWelcome:['Choose a question or write what you are working on. We will start with a useful question or hint.','မေးခွန်းတစ်ခု ရွေးပါ သို့မဟုတ် လုပ်ဆောင်နေသည့်အရာကို ရေးပါ။ အသုံးဝင်သော မေးခွန်း သို့မဟုတ် အကြံပြုချက်ဖြင့် စတင်ပါမည်။'],
+    mentorSuggestions:['Suggested questions','အကြံပြုမေးခွန်းများ'],mentorTips:['Study tips','လေ့လာနည်း အကြံပြုချက်များ'],
+    mentorPlaceholder:['Ask about a lesson or share your attempt…','သင်ခန်းစာကို မေးပါ သို့မဟုတ် သင့်ကြိုးစားမှုကို ရေးပါ…'],send:['Send','ပို့ရန်'],
+    mentorYou:['You','သင်'],mentorGuide:['ED AI Mentor','ED AI Mentor'],related:['Related lesson','ဆက်စပ်သင်ခန်းစာ']
   };
   const paths = {
     dashboard:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
@@ -586,8 +804,10 @@ dialog h3 { margin: 0; font-size: 17px; }
     }
   } catch (_) { mode='recovery'; storageOK=false; }
   let selected = clampDate(C.localDate()), calendarMonth = selected.slice(0,7), page = getPage(), toastTimer;
+  let mentorTrack='ai', mentorDay=C.dayNumber(selected,state.start) <= C.availableDays ? C.dayNumber(selected,state.start) : 1;
+  const mentorSessions=new Map();
   function t(key) { return (strings[key] || [key,key])[state.language === 'my' ? 1 : 0]; }
-  function getPage() { const p = location.hash.slice(1); return ['dashboard','learning','calendar','journal','roadmap','history'].includes(p) ? p : 'dashboard'; }
+  function getPage() { const p = location.hash.slice(1); return ['dashboard','learning','calendar','journal','roadmap','history','mentor'].includes(p) ? p : 'dashboard'; }
   function clampDate(date) { const end = C.addDays(state.start,364); return date < state.start ? state.start : date > end ? end : date; }
   function selectDate(date) { selected=clampDate(date); calendarMonth=selected.slice(0,7); }
   function monthText(month) { const [y,m]=month.split('-').map(Number); return new Intl.DateTimeFormat(state.language === 'my' ? 'my-MM' : 'en-US',{month:'long',year:'numeric'}).format(new Date(y,m-1,1)); }
@@ -627,7 +847,7 @@ dialog h3 { margin: 0; font-size: 17px; }
   function nav() {
     document.documentElement.lang = state.language === 'my' ? 'my' : 'en';
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
-    $('navigation').innerHTML = [['dashboard','dashboard'],['learning','book'],['calendar','calendar'],['journal','journal'],['roadmap','map'],['history','journal']].map(([p,i]) => `<a href="\u0023${p}" class="nav-link ${page === p ? 'active' : ''}" ${page === p ? 'aria-current="page"' : ''}>${icon(i)}<span>${t(p)}</span></a>`).join('');
+    $('navigation').innerHTML = [['dashboard','dashboard'],['learning','book'],['mentor','sparkles'],['calendar','calendar'],['journal','journal'],['roadmap','map'],['history','journal']].map(([p,i]) => `<a href="\u0023${p}" class="nav-link ${page === p ? 'active' : ''}" ${page === p ? 'aria-current="page"' : ''}>${icon(i)}<span>${t(p)}</span></a>`).join('');
     $('currentPage').textContent = t(page); $('languageButton').textContent = state.language === 'my' ? 'English' : 'မြန်မာ';
     $('settingsIcon').innerHTML = icon('settings'); $('settingsButton').setAttribute('aria-label',t('settings')); $('closeDialog').setAttribute('aria-label',t('close'));
     $('todayBadge').textContent=dateText(C.localDate());
@@ -695,6 +915,51 @@ dialog h3 { margin: 0; font-size: 17px; }
     const otherHtml=other.length ? `<h2>${t('offSchedule')}</h2>${other.map(x => `<article class="history-entry"><strong>${dateText(x.date)}</strong><p>${x.ids.map(escape).join(' · ')}</p><p>${escape(x.note)}</p></article>`).join('')}` : '';
     return heading(t('history'),t('historyHelp')) + `<section class="panel full-width">${oldHtml || otherHtml ? oldHtml+otherHtml : `<p class="empty">${t('noHistory')}</p>`}</section>`;
   }
+  const pair = p => p[state.language === 'my' ? 1 : 0];
+  function mentorSession() {
+    const key=mentorTrack+':'+mentorDay;
+    if (!mentorSessions.has(key)) mentorSessions.set(key,{messages:[],stage:'idle',draft:''});
+    return mentorSessions.get(key);
+  }
+  function mentorPrompts() {
+    const title=C.getLessons(mentorDay)[mentorTrack].title;
+    return [[`Can you explain “${title[0]}”?`,`“${title[1]}” ကို ရှင်းပြပေးနိုင်မလား။`],M.labels.hint,M.labels.practice];
+  }
+  function mentorPage() {
+    const session=mentorSession(), profile=M.profiles[mentorTrack];
+    const trackName=id => C.TRACKS.find(tr => tr.id === id)[state.language];
+    const options=Array.from({length:C.availableDays},(_,i) => {
+      const title=C.getLessons(i+1)[mentorTrack].title;
+      return `<option value="${i+1}" ${mentorDay === i+1 ? 'selected' : ''}>${t('day')} ${i+1} · ${escape(pair(title))}</option>`;
+    }).join('');
+    const messages=session.messages.map(msg => `<div class="mentor-message ${msg.role}"><strong>${t(msg.role === 'user' ? 'mentorYou' : 'mentorGuide')}</strong>${msg.role === 'user' ? `<p>${escape(Array.isArray(msg.text) ? pair(msg.text) : msg.text)}</p>` : msg.parts.map(p => `<p>${escape(pair(p))}</p>`).join('')}</div>`).join('');
+    const actions=[...M.actions,...(session.stage === 'attempt' ? ['review','reveal'] : [])];
+    return heading(t('mentor'),t('mentorIntro')) + `<section class="panel mentor-banner"><span class="day-pill">${icon('sparkles')} ${t('mentorMode')}</span><p class="subtext">${t('mentorDisclaimer')}</p></section>
+      <section class="panel mentor-select"><h2>${t('mentorTrack')}</h2><div class="mentor-tracks">${C.TRACKS.map(tr => `<button class="mentor-track ${tr.id === mentorTrack ? 'selected' : ''}" data-mentor-track="${tr.id}" aria-pressed="${tr.id === mentorTrack}">${icon(tr.icon)} ${escape(trackName(tr.id))}</button>`).join('')}</div><label class="mentor-lesson">${t('mentorLesson')}<select id="mentorLesson">${options}</select></label></section>
+      <div class="mentor-grid"><section class="panel"><h2>${t('mentorChat')}</h2><div class="mentor-messages" id="mentorMessages" role="log" aria-live="polite"><div class="mentor-message guide"><strong>${t('mentorGuide')}</strong><p>${t('mentorWelcome')}</p></div>${messages}</div>
+      <div class="mentor-suggestions"><h3>${t('mentorSuggestions')}</h3><div class="mentor-chips">${actions.map((a,i) => `<button class="mentor-chip" data-mentor-action="${a}">${escape(pair(i < 3 ? mentorPrompts()[i] : M.labels[a]))}</button>`).join('')}</div></div>
+      <form id="mentorForm"><textarea id="mentorInput" maxlength="600" required aria-label="${t('mentorPlaceholder')}" placeholder="${t('mentorPlaceholder')}">${escape(session.draft)}</textarea><button class="button primary" type="submit">${t('send')} ${icon('arrow')}</button></form></section>
+      <aside class="panel"><h2>${t('mentorTips')}</h2><ul class="mentor-tips">${profile.tips.map(p => `<li>${escape(pair(p))}</li>`).join('')}</ul></aside></div>`;
+  }
+  function sendMentor(text,action) {
+    if (mode !== 'ready' || !text) return;
+    mentorSession().draft='';
+    const explicitTrack=typeof text === 'string' ? M.detectTrack(text) : null;
+    if (explicitTrack) mentorTrack=explicitTrack;
+    const day=typeof text === 'string' ? M.topicDay(mentorTrack,text,mentorDay) : mentorDay;
+    const changedDay=day !== mentorDay;
+    mentorDay=day;
+    const session=mentorSession();
+    const intent=action || M.detectIntent(text,session.stage);
+    const result=M.respond(mentorTrack,day,intent,C.getLessons(day)[mentorTrack]);
+    session.messages.push({role:'user',text});
+    if (changedDay) result.parts.unshift([`Related lesson · Day ${day}`,`ဆက်စပ်သင်ခန်းစာ · နေ့ ${day}`]);
+    session.messages.push({role:'guide',parts:result.parts});
+    session.stage=result.stage; session.draft='';
+    render();
+    const log=$('mentorMessages'); if (log) log.scrollTop=log.scrollHeight;
+    $('mentorInput')?.focus({preventScroll:true});
+  }
   function gatePage() {
     const pending=mode === 'pending', conflict=mode === 'conflict';
     const title=t(pending ? 'pendingTitle' : conflict ? 'conflictTitle' : 'recoveryTitle');
@@ -714,6 +979,7 @@ dialog h3 { margin: 0; font-size: 17px; }
     }
     if (page === 'roadmap') html = heading(t('roadmap'),t('roadmapIntro')) + `<section class="panel full-width">${C.PHASES.map((p,i) => `<article class="phase-card ${i === phaseIndex() ? 'current' : ''}"><div class="panel-head"><div><span class="day-pill">${t('stage')} ${i+1}</span><h3>${phaseName(p)}</h3></div>${i === phaseIndex() ? `<span class="day-pill">${t('current')}</span>` : ''}</div><p>${state.language === 'my' ? p.descMy : p.desc}</p><small>${t('day')} ${i ? C.PHASES[i-1].end+1 : 1}–${p.end}</small></article>`).join('')}</section>`;
     if (page === 'history') html=historyPage();
+    if (page === 'mentor') html=mentorPage();
     if (!storageOK) html = `<p class="status error" role="alert">${t('savingError')}</p>` + html;
     $('main').innerHTML = html;
   }
@@ -724,6 +990,11 @@ dialog h3 { margin: 0; font-size: 17px; }
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-mentor-track') && C.TRACKS.some(tr => tr.id === b.dataset.mentorTrack)) { mentorTrack=b.dataset.mentorTrack; render(); }
+    if (b.hasAttribute('data-mentor-action') && M.labels[b.dataset.mentorAction]) {
+      const action=b.dataset.mentorAction, index=M.actions.indexOf(action);
+      sendMentor(index >= 0 ? mentorPrompts()[index] : M.labels[action],action);
+    }
     if (b.hasAttribute('data-date-step')) { selectDate(C.addDays(selected,Number(b.dataset.dateStep))); render(); }
     if (b.hasAttribute('data-today')) { selectDate(C.localDate()); render(); }
     if (b.hasAttribute('data-select-date')) { selectDate(b.dataset.selectDate); render(); }
@@ -750,12 +1021,18 @@ dialog h3 { margin: 0; font-size: 17px; }
   });
   document.addEventListener('change', e => {
     const el = e.target;
+    if (el.id === 'mentorLesson' && Number.isInteger(Number(el.value)) && Number(el.value) >= 1 && Number(el.value) <= C.availableDays) { mentorDay=Number(el.value); render(); }
     if (el.id === 'selectedDate' && C.validDate(el.value)) { selectDate(el.value); render(); }
     const day=C.dayNumber(selected,state.start);
     if (mode === 'ready' && el.dataset.task && C.validTask(el.dataset.task) && el.dataset.task.startsWith('day-'+day+'-')) { const d=C.ensureDay(state,selected); if (el.checked) d.tasks[el.dataset.task] = true; else delete d.tasks[el.dataset.task]; save(); rerenderKeepingFocus(el.dataset.task); }
   });
   document.addEventListener('input', e => {
+    if (e.target.id === 'mentorInput') mentorSession().draft=e.target.value.slice(0,600);
     if (e.target.id === 'note' && mode === 'ready') { C.ensureDay(state,selected).note = e.target.value.slice(0,10000); const ok=save(); $('noteCount').textContent = `${e.target.value.length}/10000`; $('noteStatus').textContent = t(ok ? 'saved' : 'savingError'); if (mode === 'conflict') render(); }
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'mentorForm') return;
+    e.preventDefault(); const text=$('mentorInput').value.trim(); if (text) sendMentor(text);
   });
   window.addEventListener('hashchange', () => { page=getPage(); render(); window.scrollTo(0,0); });
   $('skipLink').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
